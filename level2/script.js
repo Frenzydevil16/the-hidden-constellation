@@ -155,6 +155,9 @@
     bannerText: document.getElementById('banner-text'),
     toast: document.getElementById('room-toast'),
     btnJournal: document.getElementById('btn-journal'),
+    inventoryPill: document.getElementById('inventory-pill'),
+    inventoryIcon: document.getElementById('inventory-icon'),
+    inventoryText: document.getElementById('inventory-text'),
     btnSound: document.getElementById('btn-sound'),
     clueDots: Array.from(document.querySelectorAll('.clue-dot')),
     hotspots: Array.from(document.querySelectorAll('.hotspot')),
@@ -169,6 +172,10 @@
   };
 
   const state = {
+    hasKey: false,
+    globeUnlocked: false,
+    hasBulb: false,
+    bulbInserted: false,
     lampOn: false,
     windowWiped: false,
     paintingFlipped: false,
@@ -361,6 +368,34 @@
     state.toastTimer = window.setTimeout(() => {
       dom.toast.classList.remove('is-visible');
     }, 3600);
+  }
+
+  function updateInventoryUI() {
+    if (state.hasBulb && !state.bulbInserted) {
+      dom.inventoryPill.classList.add('is-visible');
+      dom.inventoryIcon.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6"></path>
+          <path d="M10 22h4"></path>
+          <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"></path>
+        </svg>
+      `;
+      dom.inventoryText.textContent = 'Bernstein-Glühbirne';
+    } else if (state.hasKey && !state.globeUnlocked) {
+      dom.inventoryPill.classList.add('is-visible');
+      dom.inventoryIcon.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7.5" cy="15.5" r="5.5"></circle>
+          <path d="M21 2l-9.6 9.6"></path>
+          <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
+        </svg>
+      `;
+      dom.inventoryText.textContent = 'Messingschlüssel';
+    } else {
+      dom.inventoryPill.classList.remove('is-visible');
+      dom.inventoryIcon.innerHTML = '';
+      dom.inventoryText.textContent = '';
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -579,26 +614,80 @@
     );
   }
 
-  // --- Object 3: Schreibtischlampe (Toggles warm golden desk light & reveals hidden ink!) ---
-  function toggleDeskLamp() {
+  // --- Object 3: Schreibtischlampe (Requires finding the missing Amber Bulb first!) ---
+  function handleLampInteraction() {
     markObjectInspected('lamp');
-    state.lampOn = !state.lampOn;
-    dom.root.classList.toggle('lamp-active', state.lampOn);
-    SoundFX.lampSwitch(state.lampOn);
 
-    const lampHotspot = dom.hotspots.find((el) => el.dataset.object === 'lamp');
-    if (lampHotspot) lampHotspot.classList.toggle('is-clue-found', state.lampOn);
-
-    const lampDock = dom.dockButtons.find((b) => b.dataset.object === 'lamp');
-    if (lampDock) lampDock.classList.toggle('is-done', state.lampOn);
-
-    if (state.lampOn) {
-      showToast(
-        'Das warme Licht der Lampe strahlt nun hell auf den Zettel – schau ihn dir noch einmal genau an!'
-      );
-    } else {
-      showToast('Die Schreibtischlampe wurde wieder abgedimmt.');
+    // If the bulb is already installed, clicking simply toggles the warm light
+    if (state.bulbInserted) {
+      state.lampOn = !state.lampOn;
+      dom.root.classList.toggle('lamp-active', state.lampOn);
+      SoundFX.lampSwitch(state.lampOn);
+      if (state.lampOn) {
+        showToast('Die Schreibtischlampe leuchtet wieder warm auf den Zettel.');
+      } else {
+        showToast('Die Schreibtischlampe wurde ausgeschaltet.');
+      }
+      return;
     }
+
+    // Bulb not yet installed -> open tactile inspection modal
+    SoundFX.click();
+
+    const actionHtml = state.hasBulb
+      ? `
+        <div class="item-banner-box">
+          <p style="font-size:0.92rem; color: var(--text-main);">
+            Du hast die passende <strong>Bernstein-Glühbirne</strong> gefunden!
+          </p>
+          <button id="btn-insert-bulb" class="action-btn action-btn-gold" type="button">
+            Glühbirne einsetzen &amp; einschalten
+          </button>
+        </div>
+      `
+      : `
+        <div class="item-banner-box">
+          <p style="font-size:0.9rem; color: var(--text-muted); line-height:1.5;">
+            Der Schalter klickt hohl – die Fassung unter dem Messingschirm ist <strong>leer</strong>.<br>
+            Irgendwo in diesem Zimmer muss die fehlende Glühbirne sicher verwahrt sein.
+          </p>
+        </div>
+      `;
+
+    openModal(
+      'lamp',
+      `
+      <span class="modal-kicker">Schreibtisch · Messinglampe</span>
+      <h2 id="modal-title" class="modal-title">Die dunkle Schreibtischlampe</h2>
+      <p class="modal-intro">
+        Eine schwere antike Messinglampe steht direkt neben dem geheimnisvollen Zettel. Doch als du den Schalter drückst, bleibt sie dunkel.
+      </p>
+      ${actionHtml}
+      `,
+      () => {
+        const insertBtn = document.getElementById('btn-insert-bulb');
+        if (insertBtn) {
+          insertBtn.addEventListener('click', () => {
+            state.bulbInserted = true;
+            state.lampOn = true;
+            dom.root.classList.add('lamp-active');
+            updateInventoryUI();
+            SoundFX.lampSwitch(true);
+            SoundFX.clueFound();
+
+            const lampHotspot = dom.hotspots.find((el) => el.dataset.object === 'lamp');
+            if (lampHotspot) lampHotspot.classList.add('is-clue-found');
+            const lampDock = dom.dockButtons.find((b) => b.dataset.object === 'lamp');
+            if (lampDock) lampDock.classList.add('is-done');
+
+            closeModal();
+            showToast(
+              'Die Bernstein-Glühbirne leuchtet warm auf den Schreibtisch – schau dir jetzt den Zettel noch einmal an!'
+            );
+          });
+        }
+      }
+    );
   }
 
   // --- Object 4: Bücherregal (Interactive 5-Book Shelf -> Clue I) ---
@@ -765,10 +854,53 @@
     );
   }
 
-  // --- Object 7: Antiker Globus (Interactive Spin + Atmospheric Synthesis Hint) ---
+  // --- Object 7: Antiker Globus (Locked Base Compartment -> Hidden Amber Bulb!) ---
   function openGlobeModal() {
     markObjectInspected('globe');
     SoundFX.click();
+
+    let compartmentHtml = '';
+    if (!state.globeUnlocked) {
+      if (state.hasKey) {
+        compartmentHtml = `
+          <div class="item-banner-box">
+            <p style="font-size:0.9rem; color: var(--text-main);">
+              Im Holzsockel des Globus befindet sich ein kleines Messingschloss. Dein gefundener Schlüssel scheint genau zu passen!
+            </p>
+            <button id="btn-unlock-globe" class="action-btn action-btn-gold" type="button">
+              Sockel mit Messingschlüssel öffnen
+            </button>
+          </div>
+        `;
+      } else {
+        compartmentHtml = `
+          <div class="item-banner-box">
+            <p style="font-size:0.88rem; color: var(--text-muted); line-height:1.5;">
+              Am Holzsockel entdeckst du ein winziges, verschlossenes Geheimfach. Ohne den passenden kleinen Schlüssel lässt es sich nicht öffnen.
+            </p>
+          </div>
+        `;
+      }
+    } else if (!state.hasBulb) {
+      compartmentHtml = `
+        <div class="item-banner-box">
+          <p style="font-size:0.92rem; color: var(--text-main);">
+            Im offenen Geheimfach liegt sicher eingebettet eine warme <strong>Bernstein-Glühbirne</strong>!
+          </p>
+          <button id="btn-take-bulb" class="action-btn action-btn-gold" type="button">
+            Bernstein-Glühbirne nehmen
+          </button>
+        </div>
+      `;
+    } else {
+      compartmentHtml = `
+        <div class="item-banner-box is-collected">
+          <p style="font-size:0.88rem;">
+            Das Geheimfach im Sockel ist geöffnet – du hast die Bernstein-Glühbirne bereits entnommen.
+          </p>
+        </div>
+      `;
+    }
 
     openModal(
       'globe',
@@ -784,14 +916,15 @@
           <path d="M5 16.5c4.5-1.8 9.5-1.8 14 0"></path>
         </svg>
       </div>
-      <div class="book-detail-box" style="text-align:center; margin-bottom:16px;">
+      <div class="book-detail-box" style="text-align:center; margin-bottom:14px;">
         <p class="riddle-quote">
           „Vier Zeichen aus den Schatten dieses Zimmers – richtig zusammengesetzt nennen sie den stillen Begleiter der Nacht.“
         </p>
       </div>
       <div class="modal-actions-center">
-        <button id="btn-spin-globe" class="action-btn" type="button">Globus drehen</button>
+        <button id="btn-spin-globe" class="action-btn action-btn-subtle" type="button">Globus drehen</button>
       </div>
+      <div id="globe-compartment">${compartmentHtml}</div>
       `,
       () => {
         const globeEl = document.getElementById('globe-visual');
@@ -802,6 +935,49 @@
           void globeEl.offsetWidth;
           globeEl.classList.add('is-spinning');
         });
+
+        const bindUnlock = () => {
+          const unlockBtn = document.getElementById('btn-unlock-globe');
+          if (unlockBtn) {
+            unlockBtn.addEventListener('click', () => {
+              state.globeUnlocked = true;
+              SoundFX.clueFound();
+              updateInventoryUI();
+              const comp = document.getElementById('globe-compartment');
+              comp.innerHTML = `
+                <div class="item-banner-box">
+                  <p style="font-size:0.92rem; color: var(--text-main);">
+                    <em>Klack!</em> Das Geheimfach springt auf – darin liegt eine warme <strong>Bernstein-Glühbirne</strong>!
+                  </p>
+                  <button id="btn-take-bulb" class="action-btn action-btn-gold" type="button">
+                    Bernstein-Glühbirne nehmen
+                  </button>
+                </div>
+              `;
+              bindTakeBulb();
+            });
+          }
+        };
+
+        const bindTakeBulb = () => {
+          const takeBtn = document.getElementById('btn-take-bulb');
+          if (takeBtn) {
+            takeBtn.addEventListener('click', () => {
+              state.hasBulb = true;
+              SoundFX.clueFound();
+              updateInventoryUI();
+              const globeHotspot = dom.hotspots.find((el) => el.dataset.object === 'globe');
+              if (globeHotspot) globeHotspot.classList.add('is-clue-found');
+              const globeDock = dom.dockButtons.find((b) => b.dataset.object === 'globe');
+              if (globeDock) globeDock.classList.add('is-done');
+              closeModal();
+              showToast('Bernstein-Glühbirne erhalten – sie passt in die Schreibtischlampe!');
+            });
+          }
+        };
+
+        bindUnlock();
+        bindTakeBulb();
       }
     );
   }
@@ -821,32 +997,68 @@
           Du hebst die schwere Tasse leicht an. Auf dem Untersetzer darunter hat jemand hastig gekritzelt:
         </p>
         <p class="riddle-quote">
-          „Kein einzelner Hinweis verrät das ganze Wort – erst wenn du alle vier römischen Spuren I bis IV verbindest, öffnet sich der Laptop.“
+          „Kein einzelner Hinweis verrät das ganze Wort – erst wenn du alle vier Spuren I bis IV verbindest, öffnet sich der Laptop. Und falls die Lampe dunkel bleibt: Schau in der Leseecke und beim Globus nach.“
         </p>
       </div>
       `
     );
   }
 
-  // --- Object 9: Ledersessel & Bücherstapel links ---
+  // --- Object 9: Ledersessel & Bücherstapel links (Contains the hidden Brass Key!) ---
   function openArmchairModal() {
     markObjectInspected('armchair');
     SoundFX.click();
+
+    const keySection = !state.hasKey
+      ? `
+        <div class="item-banner-box">
+          <p style="font-size:0.9rem; color: var(--text-main);">
+            Beim Anheben des Lederkissens blitzt etwas Metallisches auf: ein <strong>kleiner Messingschlüssel</strong>!
+          </p>
+          <button id="btn-take-key" class="action-btn action-btn-gold" type="button">
+            Messingschlüssel einstecken
+          </button>
+        </div>
+      `
+      : `
+        <div class="item-banner-box is-collected">
+          <p style="font-size:0.88rem;">
+            Du hast den kleinen Messingschlüssel bereits aus dem Sesselpolster genommen.
+          </p>
+        </div>
+      `;
 
     openModal(
       'armchair',
       `
       <span class="modal-kicker">Leseecke · Alter Ledersessel</span>
-      <h2 id="modal-title" class="modal-title">Gefaltete Karte im Sessel</h2>
+      <h2 id="modal-title" class="modal-title">Versteck in der Leseecke</h2>
       <div class="book-detail-box">
         <p style="margin-bottom:10px;">
           Zwischen dem abgenutzten Lederkissen und dem Bücherstapel steckt eine kleine Karte aus festem Papier:
         </p>
         <p class="riddle-quote">
-          „Wer den Steinbock am Nachthimmel erkannt hat, hat den ersten Schritt bereits gemeistert. Sieh dich nun genau in diesem Raum um – selbst das Licht auf dem Schreibtisch hat seinen Zweck.“
+          „Wer den Steinbock am Nachthimmel erkannt hat, hat den ersten Schritt bereits gemeistert. Im Geheimfach des Globus ruht das Licht, das die letzte Spur enthüllt.“
         </p>
       </div>
-      `
+      ${keySection}
+      `,
+      () => {
+        const takeKeyBtn = document.getElementById('btn-take-key');
+        if (takeKeyBtn) {
+          takeKeyBtn.addEventListener('click', () => {
+            state.hasKey = true;
+            SoundFX.clueFound();
+            updateInventoryUI();
+            const chairHotspot = dom.hotspots.find((el) => el.dataset.object === 'armchair');
+            if (chairHotspot) chairHotspot.classList.add('is-clue-found');
+            const chairDock = dom.dockButtons.find((b) => b.dataset.object === 'armchair');
+            if (chairDock) chairDock.classList.add('is-done');
+            closeModal();
+            showToast('Kleiner Messingschlüssel gefunden! Wo könnte er passen?');
+          });
+        }
+      }
     );
   }
 
@@ -896,7 +1108,7 @@
         openNoteModal();
         break;
       case 'lamp':
-        toggleDeskLamp();
+        handleLampInteraction();
         break;
       case 'bookshelf':
         openBookshelfModal();
@@ -955,6 +1167,10 @@
 
   function resetLevel2() {
     closeModal();
+    state.hasKey = false;
+    state.globeUnlocked = false;
+    state.hasBulb = false;
+    state.bulbInserted = false;
     state.lampOn = false;
     state.windowWiped = false;
     state.paintingFlipped = false;
@@ -964,6 +1180,7 @@
     state.solved = false;
 
     dom.root.classList.remove('lamp-active', 'is-solved');
+    updateInventoryUI();
     dom.completeOverlay.classList.remove('is-visible');
     dom.completeOverlay.setAttribute('aria-hidden', 'true');
     dom.nextLevelStatus.textContent = '';

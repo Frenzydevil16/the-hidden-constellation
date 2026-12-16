@@ -154,26 +154,33 @@
     <!-- Subtle Atmospheric Vignette -->
     <div class="vignette" aria-hidden="true"></div>
 
-    <!-- Top HUD: Clue Journal Button + Atmospheric Narrative Banner + Sound Toggle -->
+    <!-- Top HUD: Clue Journal Button + Inventory Badge + Narrative Banner + Sound Toggle -->
     <div class="hud-top">
-      <button
-        id="btn-journal"
-        class="hud-pill journal-pill"
-        type="button"
-        aria-label="Entdeckte Spuren im Notizbuch öffnen"
-      >
-        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-        <span class="journal-label">Spuren</span>
-        <span class="clue-dots" aria-hidden="true">
-          <span class="clue-dot" data-clue="1" title="Spur I">I</span>
-          <span class="clue-dot" data-clue="2" title="Spur II">II</span>
-          <span class="clue-dot" data-clue="3" title="Spur III">III</span>
-          <span class="clue-dot" data-clue="4" title="Spur IV">IV</span>
-        </span>
-      </button>
+      <div class="hud-left-group">
+        <button
+          id="btn-journal"
+          class="hud-pill journal-pill"
+          type="button"
+          aria-label="Entdeckte Spuren im Notizbuch öffnen"
+        >
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span class="journal-label">Spuren</span>
+          <span class="clue-dots" aria-hidden="true">
+            <span class="clue-dot" data-clue="1" title="Spur I">I</span>
+            <span class="clue-dot" data-clue="2" title="Spur II">II</span>
+            <span class="clue-dot" data-clue="3" title="Spur III">III</span>
+            <span class="clue-dot" data-clue="4" title="Spur IV">IV</span>
+          </span>
+        </button>
+
+        <div id="inventory-pill" class="hud-pill inventory-pill" aria-live="polite" title="Gefundener Gegenstand">
+          <span id="inventory-icon" class="inventory-icon" aria-hidden="true"></span>
+          <span id="inventory-text" class="inventory-text"></span>
+        </div>
+      </div>
 
       <header id="room-banner" class="room-banner" role="status" aria-live="polite">
         <span class="banner-chapter">Kapitel II · Das vergessene Passwort</span>
@@ -214,6 +221,8 @@
       <button type="button" class="dock-btn" data-object="bookshelf">Regal</button>
       <button type="button" class="dock-btn" data-object="painting">Gemälde</button>
       <button type="button" class="dock-btn" data-object="window">Fenster</button>
+      <button type="button" class="dock-btn" data-object="globe">Globus</button>
+      <button type="button" class="dock-btn" data-object="armchair">Sessel</button>
     </nav>
 
     <!-- ====================================================================

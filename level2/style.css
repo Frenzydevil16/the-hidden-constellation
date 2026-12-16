@@ -100,18 +100,18 @@ body {
   transition: filter 0.7s ease;
 }
 
-/* Warm golden spotlight from the brass desk lamp */
+/* Warm golden spotlight from the brass desk lamp (off until bulb is found & inserted!) */
 .lamp-glow-layer {
   pointer-events: none;
   background:
     radial-gradient(
       ellipse 22% 30% at 60.2% 58.0%,
-      rgba(255, 206, 114, 0.24) 0%,
-      rgba(255, 168, 72, 0.1) 48%,
+      rgba(255, 206, 114, 0.12) 0%,
+      rgba(255, 168, 72, 0.04) 48%,
       rgba(0, 0, 0, 0) 76%
     );
   mix-blend-mode: screen;
-  opacity: 0.45;
+  opacity: 0.12;
   transition: opacity 0.65s var(--ease-smooth), background 0.65s ease;
 }
 
@@ -289,6 +289,68 @@ body {
   justify-content: space-between;
   gap: 12px;
   pointer-events: none;
+}
+
+.hud-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inventory-pill {
+  display: none;
+  cursor: default;
+  border-color: rgba(242, 213, 148, 0.52);
+  background: rgba(34, 27, 16, 0.82);
+  color: var(--gold-soft);
+  box-shadow: 0 0 18px rgba(236, 192, 102, 0.22);
+  animation: itemPop 0.4s var(--ease-smooth);
+}
+
+.inventory-pill.is-visible {
+  display: inline-flex;
+}
+
+.inventory-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inventory-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.inventory-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes itemPop {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.item-banner-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(232, 188, 102, 0.1);
+  border: 1px solid rgba(242, 213, 148, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.item-banner-box.is-collected {
+  background: rgba(132, 224, 178, 0.08);
+  border-color: rgba(156, 230, 194, 0.32);
+  color: var(--success-soft);
 }
 
 .hud-pill {
