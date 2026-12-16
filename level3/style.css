@@ -72,9 +72,7 @@ body {
   flex-shrink: 0;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  /* Shift scene slightly up so the arched door AND the blue Ocarina on the altar
-     stay completely visible above the sleek bottom melody console! */
-  transform: translateY(-7.5%);
+  /* Full centered view on desktop: both Stone Door AND Blue Ocarina + Altar sit cleanly in the open center! */
 }
 
 .temple-layer {
@@ -471,67 +469,93 @@ body {
 }
 
 /* ==========================================================================
-   Bottom Ocarina Runestone Tablet & Pitch Console
+   Split Left & Right Temple Wing Panels (Desktop)
+   Leaves the ENTIRE CENTER 100% OPEN so the Stone Door, Ocarina & Rune Altar shine!
    ========================================================================== */
 
 .melody-console {
   position: fixed;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0;
   z-index: 24;
-  width: min(95vw, 790px);
-  padding: 12px 18px 13px;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(86, 178, 224, 0.14), rgba(0, 0, 0, 0) 70%),
-    linear-gradient(180deg, rgba(13, 23, 37, 0.88) 0%, rgba(6, 11, 20, 0.94) 100%);
-  border: 1px solid rgba(235, 202, 134, 0.34);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 22px 60px rgba(0, 0, 0, 0.68),
-    0 0 36px rgba(74, 166, 226, 0.12),
-    inset 0 1px 0 rgba(255, 234, 182, 0.24),
-    inset 0 0 0 4px rgba(10, 18, 30, 0.45),
-    inset 0 0 0 5px rgba(235, 202, 134, 0.12);
+  pointer-events: none;
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 84px 20px 24px;
   transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
 }
 
 .level3-root.victory-shown .melody-console {
   opacity: 0;
-  transform: translate(-50%, 28px);
   pointer-events: none;
 }
 
-/* 3-Seal Progression Header (Carved Crystal Medallions) */
-.seal-header {
+.wing-panel {
+  pointer-events: auto;
+  width: clamp(248px, 23vw, 316px);
+  padding: 16px 16px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(86, 178, 224, 0.14), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, rgba(13, 23, 37, 0.86) 0%, rgba(6, 11, 20, 0.92) 100%);
+  border: 1px solid rgba(235, 202, 134, 0.34);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(74, 166, 226, 0.12),
+    inset 0 1px 0 rgba(255, 234, 182, 0.24),
+    inset 0 0 0 4px rgba(10, 18, 30, 0.45),
+    inset 0 0 0 5px rgba(235, 202, 134, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.right-panel-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px 8px;
+  justify-content: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(235, 202, 134, 0.18);
+}
+
+.right-panel-kicker {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--temple-gold);
+  text-shadow: 0 0 12px rgba(245, 216, 141, 0.32);
+}
+
+/* 3-Seal Progression Header (Stacked neatly inside Left Wing) */
+.seal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(235, 202, 134, 0.18);
 }
 
 .seal-steps {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .seal-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: 8px;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
   font-family: var(--font-display);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(206, 224, 242, 0.46);
   background: rgba(12, 20, 32, 0.65);
@@ -542,8 +566,8 @@ body {
 
 /* Faceted Diamond Crystal Gem */
 .seal-gem {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 2px;
   transform: rotate(45deg);
   background: rgba(154, 188, 218, 0.32);
@@ -556,7 +580,7 @@ body {
   border-color: rgba(124, 230, 255, 0.6);
   background: linear-gradient(180deg, rgba(32, 84, 128, 0.48) 0%, rgba(16, 44, 74, 0.62) 100%);
   box-shadow:
-    0 0 16px rgba(102, 212, 255, 0.2),
+    0 0 14px rgba(102, 212, 255, 0.2),
     inset 0 1px 0 rgba(196, 242, 255, 0.32);
 }
 
@@ -581,12 +605,14 @@ body {
 .melody-meta {
   display: flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .melody-title {
   font-family: var(--font-display);
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: #fae09c;
@@ -595,11 +621,11 @@ body {
 
 .difficulty-badge {
   font-family: var(--font-display);
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 6px;
 }
 
@@ -615,25 +641,18 @@ body {
   color: #fce29f;
 }
 
-/* Etched Golden Musical Staff (Ocarina of Time inspired!) */
+/* Etched Golden Musical Staff (Stacked Abschnitt 1 & 2 cleanly in Left Wing!) */
 .melody-staff {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: center;
-  gap: 18px;
-  padding: 8px 14px 6px;
+  gap: 8px;
+  padding: 8px 8px;
   border-radius: 12px;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 15px,
-      rgba(235, 202, 134, 0.16) 15px,
-      rgba(235, 202, 134, 0.16) 16px
-    ),
-    linear-gradient(180deg, rgba(7, 13, 22, 0.62) 0%, rgba(12, 22, 36, 0.48) 100%);
-  border: 1px solid rgba(235, 202, 134, 0.16);
+  background: linear-gradient(180deg, rgba(7, 13, 22, 0.62) 0%, rgba(12, 22, 36, 0.48) 100%);
+  border: 1px solid rgba(235, 202, 134, 0.18);
   box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.52);
 }
 
@@ -642,20 +661,28 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px 6px;
+  padding: 6px 8px 8px;
   border-radius: 10px;
   border: 1px solid transparent;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 14px,
+      rgba(235, 202, 134, 0.13) 14px,
+      rgba(235, 202, 134, 0.13) 15px
+    );
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .phrase-group.is-phrase-ok {
-  background: rgba(88, 228, 174, 0.09);
+  background-color: rgba(88, 228, 174, 0.09);
   border-color: rgba(143, 242, 198, 0.38);
   box-shadow: inset 0 0 14px rgba(114, 236, 186, 0.12);
 }
 
 .phrase-group.is-phrase-error {
-  background: rgba(255, 118, 148, 0.11);
+  background-color: rgba(255, 118, 148, 0.11);
   border-color: rgba(255, 156, 178, 0.46);
   box-shadow: inset 0 0 14px rgba(255, 118, 148, 0.12);
 }
@@ -665,18 +692,20 @@ body {
   font-size: 0.62rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(236, 214, 168, 0.72);
+  color: rgba(236, 214, 168, 0.78);
 }
 
 .phrase-divider {
-  width: 1px;
-  height: 62px;
-  background: linear-gradient(180deg, rgba(235, 202, 134, 0), rgba(235, 202, 134, 0.48), rgba(235, 202, 134, 0));
+  width: 82%;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, rgba(235, 202, 134, 0), rgba(235, 202, 134, 0.45), rgba(235, 202, 134, 0));
 }
 
 .note-slots {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
   min-height: 68px;
 }
@@ -964,10 +993,9 @@ body {
 
 .console-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
   padding-top: 2px;
 }
 
@@ -1222,9 +1250,15 @@ body {
 
 /* ==========================================================================
    Responsive Design (Tablet & Smartphone)
+   On narrow portrait screens, shift the temple stage gently upward so the
+   Ocarina stays visibly perched above the compact bottom dock!
    ========================================================================== */
 
-@media (max-width: 720px) {
+@media (max-width: 980px) {
+  .temple-stage {
+    transform: translateY(-16%);
+  }
+
   .skip-seal-btn {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
@@ -1234,8 +1268,9 @@ body {
 
   .temple-hint {
     top: max(46px, calc(env(safe-area-inset-top) + 40px));
-    padding: 7px 16px;
+    padding: 6px 14px;
     border-radius: 12px;
+    width: min(94vw, 560px);
   }
 
   .temple-hint::before,
@@ -1244,75 +1279,108 @@ body {
   }
 
   .melody-console {
-    bottom: max(10px, env(safe-area-inset-bottom));
-    padding: 9px 10px 10px;
-    border-radius: 16px;
-    gap: 7px;
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(96vw, 560px);
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .wing-panel {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+
+  .right-panel-head {
+    display: none;
   }
 
   .seal-header {
-    flex-direction: column;
-    gap: 5px;
-    padding-bottom: 6px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    gap: 6px;
   }
 
   .seal-chip {
-    padding: 3px 8px;
-    font-size: 0.6rem;
+    padding: 3px 6px;
+    font-size: 0.56rem;
+  }
+
+  .melody-title {
+    font-size: 0.78rem;
   }
 
   .melody-staff {
-    gap: 6px;
-    padding: 6px 6px 5px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px;
   }
 
   .phrase-group {
-    padding: 3px 4px 4px;
-  }
-
-  .phrase-divider {
-    height: 44px;
-  }
-
-  .note-slots {
-    gap: 7px;
-    min-height: 58px;
-  }
-
-  .note-slot {
-    width: 44px;
+    padding: 2px 3px 4px;
     gap: 3px;
   }
 
-  .note-slot[data-level="high"]     { transform: translateY(-6px); }
+  .phrase-divider {
+    width: 1px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .note-slots {
+    gap: 6px;
+    min-height: 50px;
+  }
+
+  .note-slot {
+    width: 42px;
+    gap: 3px;
+  }
+
+  .note-slot[data-level="high"]     { transform: translateY(-5px); }
   .note-slot[data-level="mid-high"] { transform: translateY(-1px); }
-  .note-slot[data-level="mid-low"]  { transform: translateY(4px); }
-  .note-slot[data-level="low"]      { transform: translateY(7px); }
+  .note-slot[data-level="mid-low"]  { transform: translateY(3px); }
+  .note-slot[data-level="low"]      { transform: translateY(6px); }
 
   .note-symbol {
-    width: 28px;
-    height: 28px;
-    font-size: 0.76rem;
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
   }
 
   .note-name,
   .note-detected {
-    font-size: 0.6rem;
-  }
-
-  .status-strip {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
+    font-size: 0.58rem;
   }
 
   .live-pitch-box {
     min-width: 0;
     justify-content: space-between;
+    padding: 4px 10px;
+  }
+
+  .melody-feedback {
+    font-size: 0.86rem;
+  }
+
+  .console-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
   }
 
   .temple-btn {
-    padding: 8px 12px;
-    font-size: 0.7rem;
+    padding: 7px 11px;
+    font-size: 0.66rem;
   }
 }

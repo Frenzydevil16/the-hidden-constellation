@@ -93,37 +93,37 @@
       </p>
     </header>
 
-    <!-- Bottom Interactive Ocarina & Pitch Recognition Console -->
+    <!-- Responsive Wing Console (Left & Right flanking panels on desktop -> 100% clear center view of Ocarina & Altar!) -->
     <section id="melody-console" class="melody-console" aria-label="Okarina-Steuerung und Tonhöhenerkennung">
 
-      <!-- 3-Seal Progression Header (Leicht -> Mittel -> Mittel) -->
-      <div class="seal-header">
-        <div class="seal-steps" aria-label="Fortschritt der drei Siegel">
-          <span class="seal-chip is-active" data-seal="0">
-            <span class="seal-gem" aria-hidden="true"></span>
-            <span>Siegel I</span>
-          </span>
-          <span class="seal-chip" data-seal="1">
-            <span class="seal-gem" aria-hidden="true"></span>
-            <span>Siegel II</span>
-          </span>
-          <span class="seal-chip" data-seal="2">
-            <span class="seal-gem" aria-hidden="true"></span>
-            <span>Siegel III</span>
-          </span>
+      <!-- Left Wing Panel: 3 Seals, Melody Title, Musical Staff & Progress -->
+      <div class="wing-panel wing-panel-left">
+        <div class="seal-header">
+          <div class="seal-steps" aria-label="Fortschritt der drei Siegel">
+            <span class="seal-chip is-active" data-seal="0">
+              <span class="seal-gem" aria-hidden="true"></span>
+              <span>Siegel I</span>
+            </span>
+            <span class="seal-chip" data-seal="1">
+              <span class="seal-gem" aria-hidden="true"></span>
+              <span>Siegel II</span>
+            </span>
+            <span class="seal-chip" data-seal="2">
+              <span class="seal-gem" aria-hidden="true"></span>
+              <span>Siegel III</span>
+            </span>
+          </div>
+
+          <div class="melody-meta">
+            <span id="melody-title" class="melody-title">Eponas Lied</span>
+            <span id="melody-difficulty" class="difficulty-badge is-easy">Leicht</span>
+          </div>
         </div>
 
-        <div class="melody-meta">
-          <span id="melody-title" class="melody-title">Eponas Lied</span>
-          <span id="melody-difficulty" class="difficulty-badge is-easy">Leicht</span>
-        </div>
-      </div>
+        <!-- Dynamic Visual Note Staff -->
+        <div id="melody-staff" class="melody-staff" aria-label="Melodiefolge"></div>
 
-      <!-- Dynamic Visual Note Staff (4 notes for Seal 1, 6 notes in 2 phrases for Seals 2 & 3) -->
-      <div id="melody-staff" class="melody-staff" aria-label="Melodiefolge"></div>
-
-      <!-- Progress Bar & Live Pitch Monitor -->
-      <div class="status-strip">
+        <!-- Progress Conduit -->
         <div class="progress-block">
           <div class="progress-meta">
             <span id="progress-label">Fortschritt: 0 / 4 Töne</span>
@@ -132,6 +132,13 @@
           <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-bar-wrap">
             <div id="progress-fill" class="progress-fill"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Right Wing Panel: Live Pitch Monitor, Feedback & Sculpted Action Buttons -->
+      <div class="wing-panel wing-panel-right">
+        <div class="right-panel-head">
+          <span class="right-panel-kicker">Klang-Resonanz</span>
         </div>
 
         <div id="live-pitch-box" class="live-pitch-box" aria-live="polite">
@@ -144,44 +151,43 @@
             <div id="clarity-fill" class="clarity-fill"></div>
           </div>
         </div>
+
+        <p id="melody-feedback" class="melody-feedback" role="status" aria-live="polite">
+          Höre dir zuerst die Melodie der Okarina an und pfeife sie anschließend nach.
+        </p>
+
+        <div class="console-actions">
+          <button id="btn-listen" class="temple-btn temple-btn-primary" type="button">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Melodie anhören</span>
+          </button>
+
+          <button id="btn-replay-melody" class="temple-btn" type="button" disabled>
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Erneut abspielen</span>
+          </button>
+
+          <button id="btn-mic" class="temple-btn temple-btn-gold" type="button">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span id="btn-mic-label">Mikrofon aktivieren</span>
+          </button>
+
+          <button id="btn-clear-attempt" class="temple-btn temple-btn-subtle" type="button" disabled title="Aktuellen Versuch zurücksetzen">
+            <span>Versuch löschen</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Feedback Banner (section errors, hints, pause cues) -->
-      <p id="melody-feedback" class="melody-feedback" role="status" aria-live="polite">
-        Höre dir zuerst die Melodie der Okarina an und pfeife sie anschließend nach.
-      </p>
-
-      <!-- Action Controls -->
-      <div class="console-actions">
-        <button id="btn-listen" class="temple-btn temple-btn-primary" type="button">
-          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          <span>Melodie anhören</span>
-        </button>
-
-        <button id="btn-replay-melody" class="temple-btn" type="button" disabled>
-          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="1 4 1 10 7 10"></polyline>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-          </svg>
-          <span>Erneut abspielen</span>
-        </button>
-
-        <button id="btn-mic" class="temple-btn temple-btn-gold" type="button">
-          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
-            <line x1="8" y1="23" x2="16" y2="23"></line>
-          </svg>
-          <span id="btn-mic-label">Mikrofon aktivieren</span>
-        </button>
-
-        <button id="btn-clear-attempt" class="temple-btn temple-btn-subtle" type="button" disabled title="Aktuellen Versuch zurücksetzen">
-          <span>Versuch löschen</span>
-        </button>
-      </div>
     </section>
 
     <!-- Success Message & Next Chapter Overlay (appears after stone doors slide open!) -->

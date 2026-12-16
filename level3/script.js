@@ -554,10 +554,10 @@
     let stageW;
     let stageH;
     if (viewRatio >= ratio) {
-      stageW = vw * 1.16;
+      stageW = vw;
       stageH = stageW / ratio;
     } else {
-      stageH = vh * 1.16;
+      stageH = vh;
       stageW = stageH * ratio;
     }
 
