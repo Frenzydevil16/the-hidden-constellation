@@ -869,11 +869,77 @@ body {
 }
 
 .ink-riddle {
-  font-size: 1.18rem;
+  font-size: 1.16rem;
   font-style: italic;
-  line-height: 1.55;
+  line-height: 1.52;
   color: #ffe8ad;
   text-shadow: 0 0 14px rgba(255, 208, 110, 0.35);
+}
+
+.ink-alphabet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-family: var(--font-display);
+}
+
+.ink-letter {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 222, 138, 0.38);
+  background: rgba(255, 214, 118, 0.08);
+  color: #ffe8ad;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.ink-letter.is-mystery {
+  border-color: #ffe49a;
+  background: rgba(255, 214, 118, 0.24);
+  color: #fff6d6;
+  box-shadow: 0 0 16px rgba(255, 212, 110, 0.45);
+  font-weight: 700;
+}
+
+.compass-rose {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 0 12px rgba(176, 218, 255, 0.35));
+}
+
+.book-underlined-words {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-style: italic;
+  color: #fff0c8;
+}
+
+.book-underlined-words span {
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid rgba(242, 213, 148, 0.65);
+}
+
+.lead-hint-tag {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(164, 206, 255, 0.08);
+  border: 1px solid rgba(164, 206, 255, 0.22);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--moon-blue);
+  line-height: 1.45;
 }
 
 /* --- 3. Interactive Bookshelf (5 Clickable Spines) --- */

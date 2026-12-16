@@ -16,33 +16,33 @@
   };
 
   /**
-   * Die vier versteckten Spuren (ergeben kombiniert I -> II -> III -> IV = M-O-N-D).
-   * Kein Hinweis nennt direkt die Lösung – die Spielerin kombiniert die Buchstaben selbst.
+   * Die vier logisch verknüpften Spuren (ergeben kombiniert I -> II -> III -> IV = M-O-N-D).
+   * Jedes Objekt im Raum gibt einen nachvollziehbaren physischen/visuellen Hinweis.
    */
   const CLUES = {
     1: {
       roman: 'I',
-      source: 'Bücherregal',
+      source: 'Blaues Buch im Regal',
       riddle:
-        '„Ich stehe am Anfang jeder Mitternacht, zweimal im Sommer und einmal im Traum – doch im Tag findest du mich nie.“',
+        'Drei unterstrichene Worte auf der markierten Seite: „Meere · Mitternacht · Magie“ – ihr gemeinsamer Anfangsbuchstabe ist Zeichen I.',
     },
     2: {
       roman: 'II',
       source: 'Gemälde an der Wand',
       riddle:
-        '„Ohne Anfang, ohne Ende – ein vollkommener Kreis aus Licht. Ich gleiche der Zahl Null und wohne mitten in der Sonne wie im Horizont.“',
+        'Auf dem Gemälde leuchtet ein perfekter goldener Ring (○). Der Buchstabe, der genau diese Form hat, ist Zeichen II.',
     },
     3: {
       roman: 'III',
       source: 'Regenfenster',
       riddle:
-        '„Wenn die Sonne sinkt, beginnt meine Zeit. Ich stehe am Anfang der Nacht und der Nebel – und fehle im hellen Tag.“',
+        'Im Frost ist ein Kompass eingeritzt (O · S · W sichtbar) – die oberste Himmelsrichtung (?) fehlt und gibt Zeichen III.',
     },
     4: {
       roman: 'IV',
       source: 'Zettel im Licht der Lampe',
       riddle:
-        '„Ich beginne die Dunkelheit und die Dämmerung – doch in der hellen Sonne sucht man mich vergebens.“',
+        'In goldener Geheimtinte leuchtet die Reihe: A (1) · B (2) · C (3) · ? (4) – der vierte Buchstabe des Alphabets ist Zeichen IV.',
     },
   };
 
@@ -51,17 +51,17 @@
       mark: '✦',
       title: 'Sternenatlas',
       isClue: false,
-      text: 'Vergilbte Sternenkarten aus dem 19. Jahrhundert. Am Rand ist eine kleine Skizze des Steinbocks eingezeichnet – jemand hat erst kürzlich darin geblättert.',
+      text: 'Vergilbte Sternenkarten aus dem 19. Jahrhundert. Am Rand ist eine kleine Skizze des Steinbocks eingezeichnet – eine Erinnerung an deinen Weg hierher.',
     },
     {
       mark: '◈',
-      title: 'Chroniken',
+      title: 'Tagebuch',
       isClue: false,
-      text: 'Alte Aufzeichnungen über das Haus. Eine Seite erwähnt, dass der Besitzer sein Passwort niemals offen aufschreibt, sondern es in vier Rätseln im Zimmer verbirgt.',
+      text: 'Eintrag des Besitzers: „Ich habe die empfindliche Bernstein-Glühbirne meiner Schreibtischlampe sicher im Geheimfach des Globus verschlossen. Den kleinen Messingschlüssel bewahre ich bei meinem Ledersessel auf.“',
     },
     {
       mark: 'I',
-      title: 'Mitternacht',
+      title: 'Himmelskunde',
       isClue: true,
       text: CLUES[1].riddle,
     },
@@ -69,13 +69,13 @@
       mark: '❖',
       title: 'Alte Briefe',
       isClue: false,
-      text: 'Ein Bündel gebundener Briefe mit Wachssiegel. Darin steht nur: „Vergiss niemals die richtige Reihenfolge – erst zusammen ergeben die vier Zeichen ein Wort.“',
+      text: 'Ein Bündel Briefe mit Wachssiegel. Obenauf liegt eine kurze Zeile: „Falls du das Passwort vergessen hast – lies zuerst den Zettel neben dem Laptop auf dem Schreibtisch.“',
     },
     {
       mark: '✧',
       title: 'Notizen',
       isClue: false,
-      text: 'Skizzen einer alten Messinglampe. Am Rand eine Notiz: „Zitronensaft-Tinte bleibt im Dunkeln unsichtbar, bis warmes Licht auf das Papier fällt.“',
+      text: 'Skizzen über wärmeempfindliche Geheimtinte: „Sie bleibt auf dem Papier völlig unsichtbar, bis das warme Licht einer Bernstein-Glühbirne direkt darauf fällt.“',
     },
   ];
 
@@ -473,7 +473,7 @@
             </svg>
           </div>
           <div class="laptop-user">Archiv-Terminal</div>
-          <p class="laptop-sub">Vier Zeichen aus den Spuren dieses Raumes entsperren den Zugang.</p>
+          <p class="laptop-sub">Passwort-Hinweis: „Mein 4-Buchstaben-Code – die Reihenfolge liegt auf dem Zettel direkt rechts neben diesem Laptop.“</p>
           <form id="laptop-password-form" class="password-form" autocomplete="off" novalidate>
             <div class="password-row">
               <input
@@ -581,14 +581,22 @@
       ? `
         <div class="invisible-ink-box is-revealed">
           <span class="modal-kicker" style="margin-bottom:6px;">Im warmen Licht der Lampe sichtbar geworden · Spur IV</span>
-          <p class="ink-riddle">${CLUES[4].riddle}</p>
+          <p class="ink-riddle">
+            „Das vierte Zeichen ist der vierte Buchstabe des Alphabets – gemeinsam ergeben I bis IV den stillen Begleiter der Nacht:“
+          </p>
+          <div class="ink-alphabet" aria-label="Alphabetreihe A, B, C, Fragezeichen">
+            <span class="ink-letter">A</span>
+            <span class="ink-letter">B</span>
+            <span class="ink-letter">C</span>
+            <span class="ink-letter is-mystery">?</span>
+          </div>
         </div>
       `
       : `
         <div class="invisible-ink-box is-hidden-ink">
           <p class="ink-hint">
-            Am unteren Rand des Papiers schimmern blasse, kaum lesbare Spuren unsichtbarer Tinte …<br>
-            <em>Vielleicht macht das warme Licht der Schreibtischlampe die verborgenen Worte sichtbar.</em>
+            Am unteren Rand des Papiers sind blasse Linien aus wärmeempfindlicher Geheimtinte zu erahnen …<br>
+            <em>Schalte die Schreibtischlampe direkt daneben ein, um Spur IV sichtbar zu machen.</em>
           </p>
         </div>
       `;
@@ -597,16 +605,16 @@
       'note',
       `
       <span class="modal-kicker">Schreibtisch · Handgeschriebener Zettel</span>
-      <h2 id="modal-title" class="modal-title">Geheimnisvolle Notiz</h2>
+      <h2 id="modal-title" class="modal-title">Erinnerung an mein Passwort</h2>
       <div class="parchment-card">
         <p class="parchment-lead">
-          „Vier Spuren hüten mein vergessenes Passwort. Jedes Rätsel verbirgt genau einen Buchstaben – füge sie in dieser Reihenfolge zusammen:“
+          „Falls ich mein Passwort vergesse: Vier einzelne Buchstaben ergeben mein Wort – genau in dieser Reihenfolge:“
         </p>
         <ul class="parchment-list">
-          <li><span class="roman-badge">I.</span><span>Zwischen den alten Büchern im Regal</span></li>
-          <li><span class="roman-badge">II.</span><span>Hinter dem Rahmen des Gemäldes an der Wand</span></li>
-          <li><span class="roman-badge">III.</span><span>Auf dem beschlagenen Regenfenster</span></li>
-          <li><span class="roman-badge">IV.</span><span>Direkt hier – sobald warmes Lampenlicht das Papier berührt</span></li>
+          <li><span class="roman-badge">I.</span><span>Im <strong>blauen Buch</strong> im großen Bücherregal (markierte Seite)</span></li>
+          <li><span class="roman-badge">II.</span><span>Hinter dem <strong>Finsternis-Gemälde</strong> links an der Wand</span></li>
+          <li><span class="roman-badge">III.</span><span>Auf dem beschlagenen <strong>Regenfenster</strong> hinter dem Schreibtisch</span></li>
+          <li><span class="roman-badge">IV.</span><span>Direkt unten auf diesem Blatt – sobald die <strong>Schreibtischlampe</strong> leuchtet</span></li>
         </ul>
         ${inkSection}
       </div>
@@ -648,9 +656,11 @@
       : `
         <div class="item-banner-box">
           <p style="font-size:0.9rem; color: var(--text-muted); line-height:1.5;">
-            Der Schalter klickt hohl – die Fassung unter dem Messingschirm ist <strong>leer</strong>.<br>
-            Irgendwo in diesem Zimmer muss die fehlende Glühbirne sicher verwahrt sein.
+            Der Schalter klickt hohl – die Fassung unter dem Messingschirm ist <strong>leer</strong>.
           </p>
+          <div class="lead-hint-tag">
+            Gravur am Lampenfuß: „Ersatz-Glühbirne sicher im Geheimfach des <strong>antiken Globus</strong> (rechtes Regal) verschlossen.“
+          </div>
         </div>
       `;
 
@@ -751,8 +761,18 @@
   function renderBookDetail(book) {
     if (book.isClue) {
       return `
-        <span class="modal-kicker" style="margin-bottom:6px;">Lesezeichen entdeckt · Spur I</span>
-        <p class="riddle-quote">${book.text}</p>
+        <span class="modal-kicker" style="margin-bottom:6px;">Markierte Seite im blauen Buch · Spur I</span>
+        <p style="color: var(--text-muted); font-size:0.9rem; margin-bottom:4px;">
+          Auf der aufgeschlagenen Seite wurden drei Worte dick unterstrichen:
+        </p>
+        <div class="book-underlined-words">
+          <span>Meere</span>
+          <span>Mitternacht</span>
+          <span>Magie</span>
+        </div>
+        <p class="riddle-quote" style="font-size:1.06rem; text-align:center;">
+          „Alle drei beginnen mit demselben Buchstaben – das ist mein erstes Zeichen (I).“
+        </p>
       `;
     }
     return `
@@ -783,7 +803,9 @@
           <div class="painting-face painting-back">
             <div class="chalk-circle" aria-hidden="true"></div>
             <span class="modal-kicker" style="margin-bottom:6px;">Rückseite des Rahmens · Spur II</span>
-            <p class="riddle-quote">${CLUES[2].riddle}</p>
+            <p class="riddle-quote">
+              „Schau dir den vollkommenen goldenen Ring auf der Vorderseite genau an – welcher Buchstabe sieht genauso aus wie dieser Kreis?“
+            </p>
           </div>
         </div>
       </div>
@@ -836,7 +858,23 @@
         </div>
         <div class="window-riddle-wrap">
           <span class="modal-kicker" style="margin-bottom:6px;">In den Frost gezeichnet · Spur III</span>
-          <p class="riddle-quote">${CLUES[3].riddle}</p>
+          <svg class="compass-rose" viewBox="0 0 120 120" fill="none" aria-label="Kompass mit fehlender oberster Himmelsrichtung">
+            <circle cx="60" cy="60" r="44" stroke="rgba(184,216,255,0.35)" stroke-width="1.4" />
+            <circle cx="60" cy="60" r="3" fill="#ffe69c" />
+            <!-- North arrow highlighted -->
+            <polygon points="60,24 54,54 60,48 66,54" fill="#ffe69c" />
+            <polygon points="60,96 55,66 60,72 65,66" fill="rgba(184,216,255,0.4)" />
+            <polygon points="96,60 66,55 72,60 66,65" fill="rgba(184,216,255,0.4)" />
+            <polygon points="24,60 54,55 48,60 54,65" fill="rgba(184,216,255,0.4)" />
+            <!-- Labels: ? at top, O right, S bottom, W left -->
+            <text x="60" y="16" text-anchor="middle" fill="#ffe69c" font-family="Cinzel, serif" font-size="16" font-weight="700">?</text>
+            <text x="108" y="65" text-anchor="middle" fill="rgba(210,232,255,0.82)" font-family="Cinzel, serif" font-size="13">O</text>
+            <text x="60" y="114" text-anchor="middle" fill="rgba(210,232,255,0.82)" font-family="Cinzel, serif" font-size="13">S</text>
+            <text x="12" y="65" text-anchor="middle" fill="rgba(210,232,255,0.82)" font-family="Cinzel, serif" font-size="13">W</text>
+          </svg>
+          <p class="riddle-quote" style="font-size:1.08rem;">
+            „Mein Fenster zeigt genau in die oberste Himmelsrichtung – der fehlende Buchstabe oben am Kompass ist Zeichen III.“
+          </p>
         </div>
       </div>
       `,
@@ -876,8 +914,11 @@
         compartmentHtml = `
           <div class="item-banner-box">
             <p style="font-size:0.88rem; color: var(--text-muted); line-height:1.5;">
-              Am Holzsockel entdeckst du ein winziges, verschlossenes Geheimfach. Ohne den passenden kleinen Schlüssel lässt es sich nicht öffnen.
+              Am Holzsockel entdeckst du ein winziges, verschlossenes Geheimfach – darin klappert eine Glühbirne!
             </p>
+            <div class="lead-hint-tag">
+              Kleine Notiz unter dem Sockel: „Schlüssel beim Lesen im <strong>Ledersessel</strong> (links im Raum) verloren.“
+            </div>
           </div>
         `;
       }
@@ -1190,7 +1231,7 @@
     dom.dockButtons.forEach((b) => b.classList.remove('is-done'));
 
     dom.bannerText.textContent =
-      'Der alte Laptop verlangt ein Passwort. Durchsuche den Raum nach verborgenen Spuren.';
+      'Klicke zuerst auf den Laptop oder den Zettel auf dem Schreibtisch, um der ersten Spur zu folgen.';
   }
 
   /* ------------------------------------------------------------------------
