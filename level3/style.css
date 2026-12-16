@@ -1257,9 +1257,21 @@ body {
    ========================================================================== */
 
 @media (max-width: 1060px) and (min-width: 581px) {
+  .skip-seal-btn {
+    padding: 7px 11px;
+    font-size: 0.65rem;
+  }
+
   .temple-hint {
-    width: min(62vw, 560px);
-    padding: 7px 18px;
+    left: auto;
+    right: 12px;
+    transform: none;
+    width: calc(100vw - 210px);
+    padding: 7px 14px;
+  }
+
+  .level3-root.victory-shown .temple-hint {
+    transform: translateY(-14px);
   }
 
   .temple-hint::before,
@@ -1268,11 +1280,11 @@ body {
   }
 
   .melody-console {
-    padding: 72px 10px 14px;
+    padding: 74px 10px 14px;
   }
 
   .wing-panel {
-    width: clamp(190px, 25vw, 240px);
+    width: clamp(196px, 25.5vw, 250px);
     padding: 10px 10px 11px;
     gap: 8px;
   }
@@ -1293,8 +1305,10 @@ body {
   }
 
   .temple-btn {
-    padding: 8px 10px;
-    font-size: 0.7rem;
+    padding: 8px 8px;
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    gap: 5px;
   }
 }
 
