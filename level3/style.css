@@ -427,7 +427,102 @@ body {
   pointer-events: none;
 }
 
-/* 6-Note Symbol Staff split into Abschnitt 1 & Abschnitt 2 */
+/* 3-Seal Progression Header (Leicht -> Mittel -> Mittel) */
+.seal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 212, 240, 0.14);
+}
+
+.seal-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(206, 224, 242, 0.5);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 212, 240, 0.14);
+  transition: all 0.35s var(--ease-smooth);
+}
+
+.seal-gem {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(164, 198, 228, 0.35);
+  transition: all 0.35s ease;
+}
+
+.seal-chip.is-active {
+  color: #ffffff;
+  border-color: rgba(124, 230, 255, 0.58);
+  background: rgba(42, 102, 154, 0.32);
+}
+
+.seal-chip.is-active .seal-gem {
+  background: var(--ocarina-cyan);
+  box-shadow: 0 0 8px var(--ocarina-cyan);
+}
+
+.seal-chip.is-done {
+  color: var(--success-emerald);
+  border-color: rgba(143, 242, 198, 0.52);
+  background: rgba(34, 96, 78, 0.32);
+}
+
+.seal-chip.is-done .seal-gem {
+  background: var(--success-emerald);
+  box-shadow: 0 0 8px var(--success-emerald);
+}
+
+.melody-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.melody-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  color: var(--temple-gold);
+}
+
+.difficulty-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.difficulty-badge.is-easy {
+  background: rgba(120, 236, 184, 0.16);
+  border: 1px solid rgba(143, 242, 198, 0.45);
+  color: var(--success-emerald);
+}
+
+.difficulty-badge.is-medium {
+  background: rgba(245, 216, 141, 0.16);
+  border: 1px solid rgba(245, 216, 141, 0.48);
+  color: var(--temple-gold);
+}
+
+/* Note Symbol Staff split into Abschnitte */
 .melody-staff {
   display: flex;
   align-items: center;
@@ -886,9 +981,20 @@ body {
 
   .melody-console {
     bottom: max(10px, env(safe-area-inset-bottom));
-    padding: 10px 10px 11px;
+    padding: 9px 10px 10px;
     border-radius: 18px;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .seal-header {
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 5px;
+  }
+
+  .seal-chip {
+    padding: 3px 8px;
+    font-size: 0.62rem;
   }
 
   .melody-staff {

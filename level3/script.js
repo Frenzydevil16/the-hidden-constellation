@@ -1,5 +1,6 @@
 /* ==========================================================================
    Rätsel 3: The Legend of the Hidden Melody
+   3 Progressive Melodies (Leicht -> Mittel -> Mittel)
    Web Audio API Ocarina Playback + Real YIN Pitch Detection + Pause Segmentation
    100% Standalone Vanilla JS
    ========================================================================== */
@@ -8,42 +9,100 @@
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. Configuration, Canonical Melody ("Zelda's Lullaby") & Level 4 Hook
+     1. Configuration & 3 Progressive Zelda Ocarina Melodies
      ------------------------------------------------------------------------ */
 
   const LEVEL_CONFIG = {
     /**
-     * Optional: Trage hier 'assets/zeldas-lullaby.mp3' ein, sobald du eine
-     * eigene lizenzierte Audioaufnahme unter level3/assets/zeldas-lullaby.mp3 ablegst.
+     * Optional: Trage hier Pfade zu eigenen lizenzierten Audioaufnahmen pro Siegel
+     * ein (z. B. 'assets/zeldas-lullaby.mp3'), falls gewünscht.
      */
-    customAudioUrl: '',
+    customAudioUrls: {
+      epona: '',
+      lullaby: '',
+      saria: '',
+    },
     nextLevelUrl: '', // Später z. B. '../level4/index.html' eintragen
 
-    // Pitch-Detection & Whistling Tolerance Parameters
+    // Real-World Whistling & Pitch Detection Parameters (responsive yet pitch-strict!)
     minFreqHz: 150,
     maxFreqHz: 2800,
-    minRms: 0.011,
+    minRms: 0.008,
     yinThreshold: 0.16,
-    minClarity: 0.74,
-    stableDurationMs: 115,         // Wie lange ein Ton stabil gehalten werden muss
-    pauseGapMs: 85,                // Mindestpause zwischen zwei Tönen
-    legatoJumpSemitones: 1.65,     // Tonhöhensprung bei gebundenem Pfeifen ohne Pause
-    pitchToleranceSemitones: 1.25, // Natürliche Toleranz beim Pfeifen/Singen
+    minClarity: 0.70,
+    stableDurationMs: 95,
+    pauseGapMs: 80,
+    legatoJumpSemitones: 1.55,
   };
 
   /**
-   * Original-Okarina-Melodie von "Zelda's Lullaby" (Ocarina of Time):
-   * 6 Töne in 2 Abschnitten: H4 – D5 – A4 | H4 – D5 – A4
-   * (Internationale Notation: B4 – D5 – A4 | B4 – D5 – A4)
-   * Relative Halbton-Intervalle ab Ton 1: [0, +3, -2, 0, +3, -2]
+   * 3 echte Ocarina-of-Time-Melodien in steigender Schwierigkeit:
+   * - Siegel I (Leicht, 4 Töne):  Eponas Lied – D5 · H4 · A4 · D5
+   * - Siegel II (Mittel, 6 Töne): Zelda's Lullaby – H4 · D5 · A4 | H4 · D5 · A4
+   * - Siegel III (Mittel, 6 Töne): Salias Lied (Saria's Song) – F4 · A4 · H4 | F4 · A4 · H4
    */
-  const ZELDAS_LULLABY = [
-    { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 0,  duration: 0.72, gap: 0.06, phrase: 1 },
-    { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 3,  duration: 0.42, gap: 0.06, phrase: 1 },
-    { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: -2, duration: 0.90, gap: 0.22, phrase: 1 },
-    { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 0,  duration: 0.72, gap: 0.06, phrase: 2 },
-    { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 3,  duration: 0.42, gap: 0.06, phrase: 2 },
-    { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: -2, duration: 1.05, gap: 0.08, phrase: 2 },
+  const MELODIES = [
+    {
+      id: 'epona',
+      sealLabel: 'Siegel I',
+      title: 'Eponas Lied',
+      difficulty: 'Leicht',
+      difficultyClass: 'is-easy',
+      tolerance: 1.55,
+      minSpanSemitones: 2.2,
+      phrases: [
+        { label: 'Abschnitt 1', indices: [0, 1] },
+        { label: 'Abschnitt 2', indices: [2, 3] },
+      ],
+      notes: [
+        { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 0,  duration: 0.56, gap: 0.07 },
+        { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: -3, duration: 0.52, gap: 0.07 },
+        { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: -5, duration: 0.72, gap: 0.14 },
+        { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 0,  duration: 0.85, gap: 0.08 },
+      ],
+    },
+    {
+      id: 'lullaby',
+      sealLabel: 'Siegel II',
+      title: "Zelda's Lullaby",
+      difficulty: 'Mittel',
+      difficultyClass: 'is-medium',
+      tolerance: 1.40,
+      minSpanSemitones: 2.4,
+      phrases: [
+        { label: 'Abschnitt 1', indices: [0, 1, 2] },
+        { label: 'Abschnitt 2', indices: [3, 4, 5] },
+      ],
+      notes: [
+        { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 0,  duration: 0.70, gap: 0.06 },
+        { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 3,  duration: 0.42, gap: 0.06 },
+        { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: -2, duration: 0.88, gap: 0.22 },
+        { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 0,  duration: 0.70, gap: 0.06 },
+        { symbol: '▲', noteDe: 'D5', midi: 74, freq: 587.33, offset: 3,  duration: 0.42, gap: 0.06 },
+        { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: -2, duration: 1.00, gap: 0.08 },
+      ],
+    },
+    {
+      id: 'saria',
+      sealLabel: 'Siegel III',
+      title: 'Salias Lied',
+      difficulty: 'Mittel',
+      difficultyClass: 'is-medium',
+      tolerance: 1.40,
+      minSpanSemitones: 2.8,
+      phrases: [
+        { label: 'Abschnitt 1', indices: [0, 1, 2] },
+        { label: 'Abschnitt 2', indices: [3, 4, 5] },
+      ],
+      notes: [
+        { symbol: '▼', noteDe: 'F4', midi: 65, freq: 349.23, offset: 0, duration: 0.40, gap: 0.06 },
+        { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: 4, duration: 0.40, gap: 0.06 },
+        { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 6, duration: 0.72, gap: 0.20 },
+        { symbol: '▼', noteDe: 'F4', midi: 65, freq: 349.23, offset: 0, duration: 0.40, gap: 0.06 },
+        { symbol: '▶', noteDe: 'A4', midi: 69, freq: 440.00, offset: 4, duration: 0.40, gap: 0.06 },
+        { symbol: '◀', noteDe: 'H4', midi: 71, freq: 493.88, offset: 6, duration: 0.88, gap: 0.08 },
+      ],
+    },
   ];
 
   const NOTE_NAMES_DE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'H'];
@@ -61,14 +120,12 @@
 
   /* ------------------------------------------------------------------------
      2. Real Pitch Detection Algorithm (YIN Fundamental Frequency Estimator)
-     Detects true pitched frequency (Hz) & harmonic clarity — NEVER volume only!
      ------------------------------------------------------------------------ */
 
   function detectPitchYIN(buffer, sampleRate) {
     const len = buffer.length;
     const halfLen = Math.floor(len / 2);
 
-    // 1. RMS Energy Gate
     let sumSq = 0;
     for (let i = 0; i < len; i++) {
       sumSq += buffer[i] * buffer[i];
@@ -84,7 +141,6 @@
       return { freq: null, clarity: 0, rms };
     }
 
-    // 2. YIN Difference Function & Cumulative Mean Normalized Difference (CMNDF)
     const yin = new Float32Array(maxTau + 1);
     yin[0] = 1;
     let runningSum = 0;
@@ -99,7 +155,6 @@
       yin[tau] = runningSum > 0 ? (diff * tau) / runningSum : 1;
     }
 
-    // 3. Absolute Threshold Search (avoids octave jumping!)
     let bestTau = -1;
     for (let tau = minTau; tau <= maxTau; tau++) {
       if (yin[tau] < LEVEL_CONFIG.yinThreshold) {
@@ -111,7 +166,6 @@
       }
     }
 
-    // Fallback to global minimum within valid pitch range if slightly above threshold
     if (bestTau === -1) {
       let minVal = 1;
       for (let tau = minTau; tau <= maxTau; tau++) {
@@ -120,12 +174,11 @@
           bestTau = tau;
         }
       }
-      if (bestTau === -1 || minVal > 0.32) {
+      if (bestTau === -1 || minVal > 0.34) {
         return { freq: null, clarity: Math.max(0, 1 - minVal), rms };
       }
     }
 
-    // 4. Parabolic Interpolation for sub-sample frequency precision
     let betterTau = bestTau;
     if (bestTau > minTau && bestTau < maxTau) {
       const s0 = yin[bestTau - 1];
@@ -153,12 +206,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Melody Evaluation (Interval Contour + Phrase/Section Diagnostics)
-     Works accurately in any whistling octave or starting key!
+     3. Melody Evaluation (Transpose-Friendly Relative Interval Contour)
      ------------------------------------------------------------------------ */
 
-  function evaluateMelodySequence(capturedNotes) {
-    if (!Array.isArray(capturedNotes) || capturedNotes.length < ZELDAS_LULLABY.length) {
+  function evaluateMelodySequence(capturedNotes, melodyIndex = state.currentMelodyIndex) {
+    const melody = MELODIES[melodyIndex] || MELODIES[0];
+    const targetNotes = melody.notes;
+
+    if (!Array.isArray(capturedNotes) || capturedNotes.length < targetNotes.length) {
       return {
         isMatch: false,
         phrase1Ok: false,
@@ -168,19 +223,16 @@
       };
     }
 
-    const midis = capturedNotes.slice(0, 6).map((n) => (typeof n === 'number' ? n : n.midi));
-
-    // Reject monotone / flat noise (Zelda's Lullaby spans 5 semitones from A4 to D5)
+    const midis = capturedNotes.slice(0, targetNotes.length).map((n) => (typeof n === 'number' ? n : n.midi));
     const minMidi = Math.min(...midis);
     const maxMidi = Math.max(...midis);
-    const hasPitchVariation = maxMidi - minMidi >= 2.4;
+    const hasPitchVariation = maxMidi - minMidi >= melody.minSpanSemitones;
 
-    // Anchor reference pitch to Note 1 (and compare every note against relative intervals [0, +3, -2, 0, +3, -2])
     const refMidi = midis[0];
-    const tol = LEVEL_CONFIG.pitchToleranceSemitones;
+    const tol = melody.tolerance;
 
     const noteResults = midis.map((m, idx) => {
-      const expectedMidi = refMidi + ZELDAS_LULLABY[idx].offset;
+      const expectedMidi = refMidi + targetNotes[idx].offset;
       const diff = m - expectedMidi;
       const ok = hasPitchVariation && Math.abs(diff) <= tol;
       return {
@@ -193,22 +245,26 @@
       };
     });
 
-    const phrase1Ok = noteResults[0].ok && noteResults[1].ok && noteResults[2].ok;
-    const phrase2Ok = noteResults[3].ok && noteResults[4].ok && noteResults[5].ok;
+    const p1Indices = melody.phrases[0].indices;
+    const p2Indices = melody.phrases[1].indices;
+    const phrase1Ok = p1Indices.every((i) => noteResults[i] && noteResults[i].ok);
+    const phrase2Ok = p2Indices.every((i) => noteResults[i] && noteResults[i].ok);
     const isMatch = hasPitchVariation && phrase1Ok && phrase2Ok;
 
     let message = '';
     if (isMatch) {
-      message = 'Die Melodie hat das Geheimnis gelüftet. Der Weg ist frei.';
-    } else if (!hasPitchVariation) {
       message =
-        'Die Tonhöhen waren zu gleichförmig – achte auf das Auf und Ab der Melodie (erst hoch ▲, dann tief ▶).';
+        melodyIndex < MELODIES.length - 1
+          ? `${melody.sealLabel} (${melody.title}) wurde entsiegelt!`
+          : 'Die Melodie hat das Geheimnis gelüftet. Der Weg ist frei.';
+    } else if (!hasPitchVariation) {
+      message = 'Die Tonhöhen lagen zu nah beieinander – achte auf das Auf und Ab der Symbole.';
     } else if (phrase1Ok && !phrase2Ok) {
       message =
-        'Abschnitt 1 (Töne 1–3) war richtig! In Abschnitt 2 (Töne 4–6) passten die Tonhöhen noch nicht ganz – versuche es noch einmal.';
+        'Abschnitt 1 war richtig! In Abschnitt 2 stimmten die Tonhöhen noch nicht ganz – versuche es noch einmal.';
     } else if (!phrase1Ok && phrase2Ok) {
       message =
-        'Abschnitt 2 klang schon gut, aber in Abschnitt 1 (Töne 1–3) stimmten die Tonhöhen noch nicht.';
+        'Abschnitt 2 klang schon gut, aber in Abschnitt 1 passten die Tonhöhen noch nicht.';
     } else {
       message =
         'In Abschnitt 1 und Abschnitt 2 stimmte die Tonfolge noch nicht ganz. Hör dir die Melodie gerne noch einmal an.';
@@ -218,12 +274,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Web Audio Ocarina Synthesizer & Optional Custom Recording Player
+     4. Web Audio Ocarina Synthesizer & Optional Custom Audio Support
      ------------------------------------------------------------------------ */
 
   const AudioEngine = (() => {
     let ctx = null;
-    let customAudioAvailable = null; // null = unchecked, true/false
     let activeAudioEl = null;
     let demoTimers = [];
 
@@ -238,21 +293,6 @@
       return ctx;
     }
 
-    async function checkCustomAudio() {
-      if (customAudioAvailable !== null) return customAudioAvailable;
-      if (!LEVEL_CONFIG.customAudioUrl) {
-        customAudioAvailable = false;
-        return false;
-      }
-      try {
-        const res = await fetch(LEVEL_CONFIG.customAudioUrl, { method: 'HEAD' });
-        customAudioAvailable = res.ok;
-      } catch (_) {
-        customAudioAvailable = false;
-      }
-      return customAudioAvailable;
-    }
-
     function stopDemo() {
       demoTimers.forEach((t) => clearTimeout(t));
       demoTimers = [];
@@ -263,40 +303,32 @@
       }
     }
 
-    /**
-     * Synthesizes a warm, breathy ceramic Ocarina note using Web Audio API:
-     * Pure fundamental + gentle 2nd harmonic + soft vibrato + filtered breath air
-     */
     function scheduleOcarinaNote(ac, freq, startTime, duration) {
       const master = ac.createGain();
       master.gain.setValueAtTime(0.0001, startTime);
-      master.gain.linearRampToValueAtTime(0.18, startTime + 0.065);
-      master.gain.setValueAtTime(0.16, startTime + Math.max(0.08, duration - 0.12));
+      master.gain.linearRampToValueAtTime(0.18, startTime + 0.06);
+      master.gain.setValueAtTime(0.16, startTime + Math.max(0.08, duration - 0.1));
       master.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.08);
       master.connect(ac.destination);
 
-      // Fundamental sine (Ocarina is a Helmholtz resonator -> strong clean fundamental)
       const osc1 = ac.createOscillator();
       osc1.type = 'sine';
       osc1.frequency.setValueAtTime(freq, startTime);
 
-      // Gentle 2nd harmonic warmth
       const osc2 = ac.createOscillator();
       const gain2 = ac.createGain();
       osc2.type = 'triangle';
       osc2.frequency.setValueAtTime(freq * 2, startTime);
       gain2.gain.setValueAtTime(0.032, startTime);
 
-      // Natural expressive vibrato after attack
       const lfo = ac.createOscillator();
       const lfoGain = ac.createGain();
       lfo.frequency.setValueAtTime(5.2, startTime);
       lfoGain.gain.setValueAtTime(0, startTime);
-      lfoGain.gain.linearRampToValueAtTime(freq * 0.007, startTime + 0.22);
+      lfoGain.gain.linearRampToValueAtTime(freq * 0.007, startTime + 0.2);
       lfo.connect(lfoGain);
       lfoGain.connect(osc1.frequency);
 
-      // Subtle filtered air-breath transient
       const noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * duration), ac.sampleRate);
       const data = noiseBuf.getChannelData(0);
       for (let i = 0; i < data.length; i++) {
@@ -309,7 +341,7 @@
       bandpass.frequency.setValueAtTime(freq * 1.8, startTime);
       bandpass.Q.setValueAtTime(4.5, startTime);
       const noiseGain = ac.createGain();
-      noiseGain.gain.setValueAtTime(0.035, startTime);
+      noiseGain.gain.setValueAtTime(0.032, startTime);
       noise.connect(bandpass);
       bandpass.connect(noiseGain);
       noiseGain.connect(master);
@@ -330,33 +362,34 @@
       noise.stop(stopAt);
     }
 
-    async function playZeldasLullaby(onNoteStart, onComplete) {
+    async function playMelody(melody, onNoteStart, onComplete) {
       stopDemo();
       const ac = ensureCtx();
-      const hasCustom = await checkCustomAudio();
+      const customUrl = LEVEL_CONFIG.customAudioUrls[melody.id];
+      let usedCustom = false;
 
-      if (hasCustom) {
+      if (customUrl) {
         try {
-          activeAudioEl = new Audio(LEVEL_CONFIG.customAudioUrl);
+          activeAudioEl = new Audio(customUrl);
           activeAudioEl.volume = 0.85;
           await activeAudioEl.play();
+          usedCustom = true;
         } catch (_) {
-          // Fall back to Web Audio Ocarina if custom playback fails
+          usedCustom = false;
         }
       }
 
       let offsetSec = 0.08;
       const now = ac ? ac.currentTime : 0;
 
-      ZELDAS_LULLABY.forEach((note, idx) => {
-        if (!hasCustom && ac) {
+      melody.notes.forEach((note, idx) => {
+        if (!usedCustom && ac) {
           scheduleOcarinaNote(ac, note.freq, now + offsetSec, note.duration);
         }
-        const startMs = Math.round(offsetSec * 1000);
         demoTimers.push(
           window.setTimeout(() => {
             if (onNoteStart) onNoteStart(idx, note);
-          }, startMs)
+          }, Math.round(offsetSec * 1000))
         );
         offsetSec += note.duration + note.gap;
       });
@@ -364,8 +397,17 @@
       demoTimers.push(
         window.setTimeout(() => {
           if (onComplete) onComplete();
-        }, Math.round((offsetSec + 0.25) * 1000))
+        }, Math.round((offsetSec + 0.22) * 1000))
       );
+    }
+
+    function playSealChime() {
+      const ac = ensureCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        scheduleOcarinaNote(ac, freq, now + i * 0.09, 0.48);
+      });
     }
 
     function playDoorUnlockFanfare() {
@@ -373,13 +415,11 @@
       if (!ac) return;
       const now = ac.currentTime;
 
-      // Iconic magical discovery arpeggio + deep ancient stone rumble
       const chime = [493.88, 587.33, 739.99, 880.0, 987.77, 1174.66];
       chime.forEach((freq, i) => {
-        scheduleOcarinaNote(ac, freq, now + i * 0.11, 0.7);
+        scheduleOcarinaNote(ac, freq, now + i * 0.11, 0.72);
       });
 
-      // Low stone door rumble
       const rumbleBuf = ac.createBuffer(1, ac.sampleRate * 2.6, ac.sampleRate);
       const d = rumbleBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) {
@@ -409,20 +449,21 @@
       const gain = ac.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(246.94, now);
-      osc.frequency.linearRampToValueAtTime(207.65, now + 0.28);
+      osc.frequency.linearRampToValueAtTime(207.65, now + 0.26);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
       osc.connect(gain);
       gain.connect(ac.destination);
       osc.start(now);
-      osc.stop(now + 0.36);
+      osc.stop(now + 0.34);
     }
 
     return {
       ensureCtx,
-      playZeldasLullaby,
+      playMelody,
       stopDemo,
+      playSealChime,
       playDoorUnlockFanfare,
       playSoftErrorCue,
     };
@@ -438,9 +479,10 @@
     canvas: document.getElementById('temple-canvas'),
     hintText: document.getElementById('hint-text'),
     btnOcarinaHotspot: document.getElementById('btn-ocarina-hotspot'),
-    phrase1: document.getElementById('phrase-1'),
-    phrase2: document.getElementById('phrase-2'),
-    noteSlots: Array.from(document.querySelectorAll('.note-slot')),
+    sealChips: Array.from(document.querySelectorAll('.seal-chip')),
+    melodyTitle: document.getElementById('melody-title'),
+    melodyDifficulty: document.getElementById('melody-difficulty'),
+    melodyStaff: document.getElementById('melody-staff'),
     progressLabel: document.getElementById('progress-label'),
     attemptLabel: document.getElementById('attempt-label'),
     progressBarWrap: document.getElementById('progress-bar-wrap'),
@@ -458,24 +500,27 @@
     btnNextLevel: document.getElementById('btn-next-level'),
     btnReplayLevel: document.getElementById('btn-replay-level'),
     nextLevelStatus: document.getElementById('next-level-status'),
+    // Populated dynamically when building each melody staff
+    phrase1: null,
+    phrase2: null,
+    noteSlots: [],
   };
 
   const state = {
-    hasHeardDemo: false,
+    currentMelodyIndex: 0,
+    heardMelodies: new Set(),
     isPlayingDemo: false,
     isListening: false,
     isSolved: false,
     attempts: 0,
     capturedNotes: [],
 
-    // Live Microphone & Pitch Segmentation State
     micStream: null,
     micSource: null,
     analyser: null,
     timeBuffer: null,
     pitchRafId: null,
 
-    // Note Stability & Pause Segmentation State
     candidateMidiSum: 0,
     candidateCount: 0,
     candidateStartTs: 0,
@@ -485,6 +530,10 @@
     inErrorCooldown: false,
     cooldownTimer: null,
   };
+
+  function getCurrentMelody() {
+    return MELODIES[state.currentMelodyIndex];
+  }
 
   /* ------------------------------------------------------------------------
      6. Responsive 16:9 Temple Stage & Magical Notes Canvas
@@ -563,7 +612,6 @@
 
     const t = ts * 0.001;
 
-    // 1. Floating temple dust in moonlight shaft
     for (let i = 0; i < dustMotes.length; i++) {
       const m = dustMotes[i];
       m.x += m.vx * dt;
@@ -581,7 +629,6 @@
       ctx2d.fill();
     }
 
-    // 2. Rising magical musical notes from the Ocarina
     if (magicNotes.length > 0) {
       ctx2d.textAlign = 'center';
       ctx2d.textBaseline = 'middle';
@@ -607,8 +654,63 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. UI Updates & Phase 1 (Listening to Zelda's Lullaby)
+     7. Dynamic Staff Rendering & Melody Demo Playback
      ------------------------------------------------------------------------ */
+
+  function renderMelodyStage(melodyIndex) {
+    state.currentMelodyIndex = melodyIndex;
+    const melody = getCurrentMelody();
+
+    // Update Seal Chips
+    dom.sealChips.forEach((chip, idx) => {
+      chip.classList.toggle('is-done', idx < melodyIndex || state.isSolved);
+      chip.classList.toggle('is-active', idx === melodyIndex && !state.isSolved);
+    });
+
+    // Update Title & Difficulty Badge
+    dom.melodyTitle.textContent = melody.title;
+    dom.melodyDifficulty.textContent = melody.difficulty;
+    dom.melodyDifficulty.className = `difficulty-badge ${melody.difficultyClass}`;
+
+    // Build Phrase Groups & Note Slots dynamically (4 notes for Seal I, 6 for II & III)
+    const buildPhraseHtml = (phraseObj, phraseNum) => {
+      const slots = phraseObj.indices
+        .map((noteIdx) => {
+          const n = melody.notes[noteIdx];
+          return `
+            <div class="note-slot" data-index="${noteIdx}">
+              <span class="note-symbol" aria-hidden="true">${n.symbol}</span>
+              <span class="note-name">${n.noteDe}</span>
+              <span class="note-detected" id="detected-${noteIdx}">·</span>
+            </div>
+          `;
+        })
+        .join('');
+      return `
+        <div class="phrase-group" id="phrase-${phraseNum}" data-phrase="${phraseNum}">
+          <span class="phrase-label">${phraseObj.label}</span>
+          <div class="note-slots">${slots}</div>
+        </div>
+      `;
+    };
+
+    dom.melodyStaff.innerHTML = `
+      ${buildPhraseHtml(melody.phrases[0], 1)}
+      <div class="phrase-divider" aria-hidden="true"></div>
+      ${buildPhraseHtml(melody.phrases[1], 2)}
+    `;
+
+    dom.phrase1 = document.getElementById('phrase-1');
+    dom.phrase2 = document.getElementById('phrase-2');
+    dom.noteSlots = Array.from(dom.melodyStaff.querySelectorAll('.note-slot'));
+
+    dom.progressBarWrap.setAttribute('aria-valuemax', String(melody.notes.length));
+    dom.btnReplayMelody.disabled = !state.heardMelodies.has(melody.id);
+
+    state.capturedNotes = [];
+    resetPitchSegmentation();
+    updateProgressUI();
+  }
 
   function setFeedback(text, mode = '') {
     dom.feedback.textContent = text;
@@ -618,10 +720,13 @@
   }
 
   function updateProgressUI() {
+    const melody = getCurrentMelody();
+    const total = melody.notes.length;
     const count = state.capturedNotes.length;
-    dom.progressLabel.textContent = `Fortschritt: ${count} / 6 Töne`;
+
+    dom.progressLabel.textContent = `Fortschritt: ${count} / ${total} Töne`;
     dom.progressBarWrap.setAttribute('aria-valuenow', String(count));
-    dom.progressFill.style.width = `${Math.round((count / 6) * 100)}%`;
+    dom.progressFill.style.width = `${Math.round((count / total) * 100)}%`;
     dom.btnClearAttempt.disabled = count === 0 || state.isSolved;
 
     dom.noteSlots.forEach((slot, idx) => {
@@ -639,8 +744,8 @@
   }
 
   function clearPhraseStates() {
-    dom.phrase1.classList.remove('is-phrase-ok', 'is-phrase-error');
-    dom.phrase2.classList.remove('is-phrase-ok', 'is-phrase-error');
+    if (dom.phrase1) dom.phrase1.classList.remove('is-phrase-ok', 'is-phrase-error');
+    if (dom.phrase2) dom.phrase2.classList.remove('is-phrase-ok', 'is-phrase-error');
     dom.noteSlots.forEach((slot) => slot.classList.remove('is-match', 'is-mismatch'));
   }
 
@@ -655,16 +760,16 @@
     clearPhraseStates();
     updateProgressUI();
     if (!keepFeedback && state.isListening) {
-      setFeedback('Pfeife die 6 Töne der Melodie mit kurzen Pausen zwischen den Tönen.');
+      const m = getCurrentMelody();
+      setFeedback(`Pfeife die ${m.notes.length} Töne von „${m.title}“ mit kurzen Pausen zwischen den Tönen.`);
     }
   }
 
   function startMelodyDemo() {
     if (state.isSolved) return;
 
-    // Pause live capture while the Ocarina plays so the mic doesn't hear the speakers!
-    const wasListening = state.isListening;
-    if (wasListening) {
+    const melody = getCurrentMelody();
+    if (state.isListening) {
       stopMicrophone(false);
     }
 
@@ -672,27 +777,29 @@
     dom.root.classList.add('is-playing');
     dom.btnListen.disabled = true;
     dom.btnReplayMelody.disabled = true;
-    setFeedback('Die Okarina spielt „Zelda\'s Lullaby“ (H4 – D5 – A4 · H4 – D5 – A4) …');
+    const noteSeqText = melody.notes.map((n) => n.noteDe).join(' – ');
+    setFeedback(`Die Okarina spielt ${melody.sealLabel}: „${melody.title}“ (${noteSeqText}) …`);
 
-    AudioEngine.playZeldasLullaby(
+    AudioEngine.playMelody(
+      melody,
       (idx) => {
         dom.noteSlots.forEach((s, i) => s.classList.toggle('is-demo-active', i === idx));
         spawnMagicNote(idx % 2 === 0 ? '♪' : '♫', 2);
       },
       () => {
         state.isPlayingDemo = false;
-        state.hasHeardDemo = true;
+        state.heardMelodies.add(melody.id);
         dom.root.classList.remove('is-playing');
         dom.noteSlots.forEach((s) => s.classList.remove('is-demo-active'));
         dom.btnListen.disabled = false;
         dom.btnReplayMelody.disabled = false;
-        setFeedback('Aktiviere jetzt das Mikrofon und pfeife die Melodie nach.');
+        setFeedback(`Aktiviere das Mikrofon und pfeife „${melody.title}“ in deiner bequemen Tonlage nach.`);
       }
     );
   }
 
   /* ------------------------------------------------------------------------
-     8. Phase 2 & 3: Microphone Consent, Live Pitch Tracking & Note Capture
+     8. Microphone Consent, Live Pitch Tracking & Note Capture
      ------------------------------------------------------------------------ */
 
   function resetPitchSegmentation() {
@@ -717,7 +824,7 @@
       dom.root.classList.remove('is-playing');
       dom.noteSlots.forEach((s) => s.classList.remove('is-demo-active'));
       dom.btnListen.disabled = false;
-      dom.btnReplayMelody.disabled = !state.hasHeardDemo;
+      dom.btnReplayMelody.disabled = !state.heardMelodies.has(getCurrentMelody().id);
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -731,7 +838,6 @@
     setFeedback('Bitte bestätige den Mikrofonzugriff in deinem Browser …');
 
     try {
-      // Disable voice-only filters so pure whistling frequencies are NOT suppressed!
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
@@ -761,7 +867,8 @@
       clearCurrentAttempt(true);
       if (state.attempts === 0) state.attempts = 1;
       dom.attemptLabel.textContent = `Versuch ${state.attempts}`;
-      setFeedback('Mikrofon aktiv – pfeife jetzt die Melodie in deiner bequemen Tonlage!');
+      const m = getCurrentMelody();
+      setFeedback(`Mikrofon aktiv – pfeife jetzt „${m.title}“ (${m.notes.length} Töne) nach!`);
 
       state.pitchRafId = requestAnimationFrame(pitchDetectionLoop);
     } catch (err) {
@@ -806,14 +913,12 @@
   }
 
   function processDetectedFrame(freq, clarity, nowTs) {
-    // Update live readout HUD
     dom.clarityFill.style.width = `${Math.round(clarity * 100)}%`;
 
     if (!freq) {
       dom.liveNote.textContent = '—';
       dom.liveHz.textContent = 'Pause …';
 
-      // Track pause between notes!
       if (state.silenceStartTs === 0) {
         state.silenceStartTs = nowTs;
       } else if (nowTs - state.silenceStartTs >= LEVEL_CONFIG.pauseGapMs) {
@@ -826,19 +931,16 @@
     }
 
     const midi = freqToMidi(freq);
-    const noteName = midiToGermanNoteName(midi);
-    dom.liveNote.textContent = noteName;
+    dom.liveNote.textContent = midiToGermanNoteName(midi);
     dom.liveHz.textContent = `${Math.round(freq)} Hz`;
     state.silenceStartTs = 0;
 
     if (state.inErrorCooldown || state.isSolved) return;
 
-    // If we already locked a note, require EITHER a pause OR a clear legato pitch jump
     if (state.awaitingPauseOrJump && state.lastLockedMidi !== null) {
       if (Math.abs(midi - state.lastLockedMidi) < LEVEL_CONFIG.legatoJumpSemitones) {
         return;
       }
-      // Clear pitch jump detected -> begin stabilizing the new note!
       state.awaitingPauseOrJump = false;
       state.candidateCount = 0;
       state.candidateMidiSum = 0;
@@ -853,7 +955,7 @@
     }
 
     const avgMidi = state.candidateMidiSum / state.candidateCount;
-    if (Math.abs(midi - avgMidi) <= 0.9) {
+    if (Math.abs(midi - avgMidi) <= 0.95) {
       state.candidateMidiSum += midi;
       state.candidateCount += 1;
 
@@ -863,7 +965,6 @@
         lockCapturedNote(finalMidi, finalFreq);
       }
     } else {
-      // Pitch shifted before stabilizing -> start fresh candidate
       state.candidateMidiSum = midi;
       state.candidateCount = 1;
       state.candidateStartTs = nowTs;
@@ -882,15 +983,15 @@
   }
 
   function lockCapturedNote(midi, freq) {
-    if (state.isSolved || state.capturedNotes.length >= 6) return;
+    const melody = getCurrentMelody();
+    const total = melody.notes.length;
+    if (state.isSolved || state.capturedNotes.length >= total) return;
 
-    const noteObj = {
+    state.capturedNotes.push({
       midi,
       freq,
       noteName: midiToGermanNoteName(midi),
-    };
-
-    state.capturedNotes.push(noteObj);
+    });
     state.lastLockedMidi = midi;
     state.awaitingPauseOrJump = true;
     state.candidateCount = 0;
@@ -900,30 +1001,38 @@
     spawnMagicNote('♪', 1);
     updateProgressUI();
 
-    if (state.capturedNotes.length === 3) {
-      // Mid-point encouragement after Abschnitt 1
-      const p1Diff1 = Math.abs((state.capturedNotes[1].midi - state.capturedNotes[0].midi) - 3);
-      const p1Diff2 = Math.abs((state.capturedNotes[2].midi - state.capturedNotes[0].midi) - (-2));
-      if (p1Diff1 <= LEVEL_CONFIG.pitchToleranceSemitones && p1Diff2 <= LEVEL_CONFIG.pitchToleranceSemitones) {
+    const p1Len = melody.phrases[0].indices.length;
+    if (state.capturedNotes.length === p1Len) {
+      const refMidi = state.capturedNotes[0].midi;
+      const p1Ok = melody.phrases[0].indices.every((i) => {
+        const diff = (state.capturedNotes[i].midi - refMidi) - melody.notes[i].offset;
+        return Math.abs(diff) <= melody.tolerance;
+      });
+      if (p1Ok && dom.phrase1) {
         dom.phrase1.classList.add('is-phrase-ok');
-        setFeedback('Abschnitt 1 klingt super! Jetzt Abschnitt 2 (Töne 4–6) …', 'success');
+        setFeedback(`Abschnitt 1 klingt super! Jetzt Abschnitt 2 …`, 'success');
       } else {
-        setFeedback('Noch 3 Töne für Abschnitt 2 …');
+        setFeedback(`Noch ${total - p1Len} Töne für Abschnitt 2 …`);
       }
     }
 
-    if (state.capturedNotes.length === 6) {
+    if (state.capturedNotes.length === total) {
       finalizeAttempt();
     }
   }
 
   function finalizeAttempt() {
-    const result = evaluateMelodySequence(state.capturedNotes);
+    const melody = getCurrentMelody();
+    const result = evaluateMelodySequence(state.capturedNotes, state.currentMelodyIndex);
 
-    dom.phrase1.classList.toggle('is-phrase-ok', result.phrase1Ok);
-    dom.phrase1.classList.toggle('is-phrase-error', !result.phrase1Ok);
-    dom.phrase2.classList.toggle('is-phrase-ok', result.phrase2Ok);
-    dom.phrase2.classList.toggle('is-phrase-error', !result.phrase2Ok);
+    if (dom.phrase1) {
+      dom.phrase1.classList.toggle('is-phrase-ok', result.phrase1Ok);
+      dom.phrase1.classList.toggle('is-phrase-error', !result.phrase1Ok);
+    }
+    if (dom.phrase2) {
+      dom.phrase2.classList.toggle('is-phrase-ok', result.phrase2Ok);
+      dom.phrase2.classList.toggle('is-phrase-error', !result.phrase2Ok);
+    }
 
     result.noteResults.forEach((nr, idx) => {
       const slot = dom.noteSlots[idx];
@@ -932,18 +1041,25 @@
       slot.classList.toggle('is-mismatch', !nr.ok);
       const det = document.getElementById(`detected-${idx}`);
       if (det && !nr.ok) {
-        det.textContent = nr.direction === 'high' ? `${state.capturedNotes[idx].noteName} ↑` : `${state.capturedNotes[idx].noteName} ↓`;
+        det.textContent =
+          nr.direction === 'high'
+            ? `${state.capturedNotes[idx].noteName} ↑`
+            : `${state.capturedNotes[idx].noteName} ↓`;
       }
     });
 
     if (result.isMatch) {
-      triggerVictorySequence();
+      // Check if more seals remain or if all 3 seals are unlocked!
+      if (state.currentMelodyIndex < MELODIES.length - 1) {
+        advanceToNextSeal();
+      } else {
+        triggerVictorySequence();
+      }
     } else {
       AudioEngine.playSoftErrorCue();
       setFeedback(result.message, 'error');
       state.inErrorCooldown = true;
 
-      // Keep feedback visible briefly, then automatically prepare the next attempt
       state.cooldownTimer = window.setTimeout(() => {
         state.attempts += 1;
         dom.attemptLabel.textContent = `Versuch ${state.attempts}`;
@@ -953,10 +1069,35 @@
         clearPhraseStates();
         updateProgressUI();
         if (state.isListening) {
-          setFeedback('Neuer Versuch bereit – pfeife die Melodie noch einmal von vorn.');
+          setFeedback(`Neuer Versuch bereit – pfeife „${melody.title}“ noch einmal von vorn.`);
         }
-      }, 2800);
+      }, 2600);
     }
+  }
+
+  function advanceToNextSeal() {
+    const completed = getCurrentMelody();
+    const nextIdx = state.currentMelodyIndex + 1;
+    const nextMelody = MELODIES[nextIdx];
+
+    state.inErrorCooldown = true;
+    stopMicrophone(false);
+    AudioEngine.playSealChime();
+    spawnMagicNote(null, 8);
+    setFeedback(
+      `${completed.sealLabel} (${completed.title}) entsiegelt! Nächste Melodie: ${nextMelody.title} (${nextMelody.difficulty}) …`,
+      'success'
+    );
+
+    state.cooldownTimer = window.setTimeout(() => {
+      state.inErrorCooldown = false;
+      state.attempts = 0;
+      dom.attemptLabel.textContent = 'Bereit';
+      renderMelodyStage(nextIdx);
+      setFeedback(
+        `${nextMelody.sealLabel}: Höre dir „${nextMelody.title}“ (${nextMelody.difficulty}) an und pfeife sie nach.`
+      );
+    }, 2100);
   }
 
   /* ------------------------------------------------------------------------
@@ -968,18 +1109,21 @@
     state.isSolved = true;
     stopMicrophone(false);
 
+    dom.sealChips.forEach((chip) => {
+      chip.classList.remove('is-active');
+      chip.classList.add('is-done');
+    });
+
     dom.root.classList.add('is-solved');
     setFeedback('„Die Melodie hat das Geheimnis gelüftet. Der Weg ist frei.“', 'success');
     dom.hintText.textContent = '„Die Melodie hat das Geheimnis gelüftet. Der Weg ist frei.“';
 
     AudioEngine.playDoorUnlockFanfare();
 
-    // Burst of rising luminous musical notes
     spawnMagicNote(null, 14);
     window.setTimeout(() => spawnMagicNote(null, 12), 650);
     window.setTimeout(() => spawnMagicNote(null, 10), 1400);
 
-    // Rumble & slowly slide the heavy stone double doors open!
     window.setTimeout(() => {
       dom.root.classList.add('is-rumbling', 'door-opening');
     }, 450);
@@ -988,7 +1132,6 @@
       dom.root.classList.remove('is-rumbling');
     }, 2700);
 
-    // Reveal the clean completion card after the player watches the stone doors open
     window.setTimeout(() => {
       dom.root.classList.add('victory-shown');
       dom.victoryOverlay.setAttribute('aria-hidden', 'false');
@@ -1020,7 +1163,7 @@
 
     window.dispatchEvent(
       new CustomEvent('escaperoom:nextlevel', {
-        detail: { completedLevel: 3, melody: "Zelda's Lullaby" },
+        detail: { completedLevel: 3, melodies: MELODIES.map((m) => m.title) },
       })
     );
 
@@ -1031,18 +1174,25 @@
   function restartLevel3() {
     AudioEngine.stopDemo();
     stopMicrophone(false);
-    clearCurrentAttempt(true);
+    if (state.cooldownTimer) {
+      clearTimeout(state.cooldownTimer);
+      state.cooldownTimer = null;
+    }
 
     state.isSolved = false;
+    state.inErrorCooldown = false;
     state.attempts = 0;
+    state.heardMelodies.clear();
+
     dom.root.classList.remove('is-solved', 'door-opening', 'is-rumbling', 'victory-shown', 'is-playing');
     dom.victoryOverlay.setAttribute('aria-hidden', 'true');
     dom.attemptLabel.textContent = 'Bereit';
     dom.nextLevelStatus.textContent = '';
     dom.hintText.textContent =
       '„Manche Geheimnisse lassen sich nicht mit Worten öffnen. Nur die richtige Melodie kann den Weg freigeben.“';
-    setFeedback('Höre dir zuerst die Melodie der Okarina an und pfeife sie anschließend nach.');
-    updateProgressUI();
+
+    renderMelodyStage(0);
+    setFeedback('Siegel I (Leicht): Höre dir zuerst „Eponas Lied“ an und pfeife die 4 Töne nach.');
   }
 
   /* ------------------------------------------------------------------------
@@ -1064,12 +1214,12 @@
   function init() {
     initTempleDust();
     layoutTempleStage();
-    updateProgressUI();
+    renderMelodyStage(0);
+    setFeedback('Siegel I (Leicht): Höre dir zuerst „Eponas Lied“ an und pfeife die 4 Töne nach.');
     bindEvents();
     requestAnimationFrame(renderTempleCanvas);
   }
 
-  // Public API for integration & DSP verification
   window.EscapeRoomLevel3 = {
     level: 3,
     goToNextLevel: proceedToNextLevel,
@@ -1080,7 +1230,6 @@
       customNextLevelHandler = fn;
     },
     restart: restartLevel3,
-    // Pure DSP & verification exports for automated pitch & melody testing
     detectPitchYIN,
     evaluateMelodySequence,
     _processDetectedFrame: processDetectedFrame,

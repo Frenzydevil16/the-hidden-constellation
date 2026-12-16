@@ -81,61 +81,40 @@
     <!-- Bottom Interactive Ocarina & Pitch Recognition Console -->
     <section id="melody-console" class="melody-console" aria-label="Okarina-Steuerung und Tonhöhenerkennung">
 
-      <!-- Visual 6-Note Melody Display split into Abschnitt 1 & Abschnitt 2 -->
-      <div class="melody-staff" aria-label="Melodiefolge in zwei Abschnitten">
-        <div class="phrase-group" id="phrase-1" data-phrase="1">
-          <span class="phrase-label">Abschnitt 1</span>
-          <div class="note-slots">
-            <div class="note-slot" data-index="0">
-              <span class="note-symbol" aria-hidden="true">◀</span>
-              <span class="note-name">H4</span>
-              <span class="note-detected" id="detected-0">·</span>
-            </div>
-            <div class="note-slot" data-index="1">
-              <span class="note-symbol" aria-hidden="true">▲</span>
-              <span class="note-name">D5</span>
-              <span class="note-detected" id="detected-1">·</span>
-            </div>
-            <div class="note-slot" data-index="2">
-              <span class="note-symbol" aria-hidden="true">▶</span>
-              <span class="note-name">A4</span>
-              <span class="note-detected" id="detected-2">·</span>
-            </div>
-          </div>
+      <!-- 3-Seal Progression Header (Leicht -> Mittel -> Mittel) -->
+      <div class="seal-header">
+        <div class="seal-steps" aria-label="Fortschritt der drei Siegel">
+          <span class="seal-chip is-active" data-seal="0">
+            <span class="seal-gem" aria-hidden="true"></span>
+            <span>Siegel I</span>
+          </span>
+          <span class="seal-chip" data-seal="1">
+            <span class="seal-gem" aria-hidden="true"></span>
+            <span>Siegel II</span>
+          </span>
+          <span class="seal-chip" data-seal="2">
+            <span class="seal-gem" aria-hidden="true"></span>
+            <span>Siegel III</span>
+          </span>
         </div>
 
-        <div class="phrase-divider" aria-hidden="true"></div>
-
-        <div class="phrase-group" id="phrase-2" data-phrase="2">
-          <span class="phrase-label">Abschnitt 2</span>
-          <div class="note-slots">
-            <div class="note-slot" data-index="3">
-              <span class="note-symbol" aria-hidden="true">◀</span>
-              <span class="note-name">H4</span>
-              <span class="note-detected" id="detected-3">·</span>
-            </div>
-            <div class="note-slot" data-index="4">
-              <span class="note-symbol" aria-hidden="true">▲</span>
-              <span class="note-name">D5</span>
-              <span class="note-detected" id="detected-4">·</span>
-            </div>
-            <div class="note-slot" data-index="5">
-              <span class="note-symbol" aria-hidden="true">▶</span>
-              <span class="note-name">A4</span>
-              <span class="note-detected" id="detected-5">·</span>
-            </div>
-          </div>
+        <div class="melody-meta">
+          <span id="melody-title" class="melody-title">Eponas Lied</span>
+          <span id="melody-difficulty" class="difficulty-badge is-easy">Leicht</span>
         </div>
       </div>
+
+      <!-- Dynamic Visual Note Staff (4 notes for Seal 1, 6 notes in 2 phrases for Seals 2 & 3) -->
+      <div id="melody-staff" class="melody-staff" aria-label="Melodiefolge"></div>
 
       <!-- Progress Bar & Live Pitch Monitor -->
       <div class="status-strip">
         <div class="progress-block">
           <div class="progress-meta">
-            <span id="progress-label">Fortschritt: 0 / 6 Töne</span>
+            <span id="progress-label">Fortschritt: 0 / 4 Töne</span>
             <span id="attempt-label">Bereit</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress-bar-wrap">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-bar-wrap">
             <div id="progress-fill" class="progress-fill"></div>
           </div>
         </div>
@@ -204,7 +183,7 @@
           </svg>
         </div>
 
-        <span class="victory-kicker">Rätsel III gelöst · Zelda's Lullaby</span>
+        <span class="victory-kicker">Rätsel III gelöst · Alle 3 Melodien gemeistert</span>
         <h1 id="victory-title" class="victory-title">Die Steintür öffnet sich</h1>
         <p class="victory-quote">
           „Die Melodie hat das Geheimnis gelüftet. Der Weg ist frei.“
