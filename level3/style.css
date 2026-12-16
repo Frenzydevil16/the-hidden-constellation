@@ -353,6 +353,49 @@ body {
   );
 }
 
+/* Top-Left Skip Seal Button */
+.skip-seal-btn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 26;
+  appearance: none;
+  border: 1px solid rgba(148, 212, 240, 0.28);
+  background: rgba(9, 17, 28, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.18s ease, opacity 0.4s ease;
+}
+
+.skip-seal-btn:hover:not(:disabled) {
+  background: rgba(24, 44, 70, 0.88);
+  border-color: var(--glass-border-strong);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.skip-seal-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.level3-root.is-solved .skip-seal-btn,
+.level3-root.victory-shown .skip-seal-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .temple-hint {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
@@ -973,9 +1016,16 @@ body {
    ========================================================================== */
 
 @media (max-width: 720px) {
+  .skip-seal-btn {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    padding: 6px 11px;
+    font-size: 0.72rem;
+  }
+
   .temple-hint {
-    top: max(10px, env(safe-area-inset-top));
-    padding: 8px 14px;
+    top: max(46px, calc(env(safe-area-inset-top) + 40px));
+    padding: 7px 14px;
     border-radius: 16px;
   }
 

@@ -496,6 +496,7 @@
     btnMic: document.getElementById('btn-mic'),
     btnMicLabel: document.getElementById('btn-mic-label'),
     btnClearAttempt: document.getElementById('btn-clear-attempt'),
+    btnSkipSeal: document.getElementById('btn-skip-seal'),
     victoryOverlay: document.getElementById('victory-overlay'),
     btnNextLevel: document.getElementById('btn-next-level'),
     btnReplayLevel: document.getElementById('btn-replay-level'),
@@ -1075,6 +1076,50 @@
     }
   }
 
+  function skipCurrentSeal() {
+    if (state.isSolved) return;
+
+    AudioEngine.stopDemo();
+    state.isPlayingDemo = false;
+    dom.root.classList.remove('is-playing');
+    dom.btnListen.disabled = false;
+    stopMicrophone(false);
+
+    if (state.cooldownTimer) {
+      clearTimeout(state.cooldownTimer);
+      state.cooldownTimer = null;
+    }
+    state.inErrorCooldown = false;
+
+    const melody = getCurrentMelody();
+    // Visually mark all slots of the skipped seal as completed
+    state.capturedNotes = melody.notes.map((n) => ({
+      midi: n.midi,
+      freq: n.freq,
+      noteName: n.noteDe,
+    }));
+    updateProgressUI();
+    dom.noteSlots.forEach((slot) => slot.classList.add('is-match'));
+    if (dom.phrase1) dom.phrase1.classList.add('is-phrase-ok');
+    if (dom.phrase2) dom.phrase2.classList.add('is-phrase-ok');
+
+    if (state.currentMelodyIndex < MELODIES.length - 1) {
+      const nextIdx = state.currentMelodyIndex + 1;
+      const nextMelody = MELODIES[nextIdx];
+      AudioEngine.playSealChime();
+      spawnMagicNote(null, 6);
+      state.attempts = 0;
+      dom.attemptLabel.textContent = 'Bereit';
+      renderMelodyStage(nextIdx);
+      setFeedback(
+        `${melody.sealLabel} übersprungen. Jetzt aktiv: ${nextMelody.sealLabel} – „${nextMelody.title}“ (${nextMelody.difficulty}).`,
+        'success'
+      );
+    } else {
+      triggerVictorySequence();
+    }
+  }
+
   function advanceToNextSeal() {
     const completed = getCurrentMelody();
     const nextIdx = state.currentMelodyIndex + 1;
@@ -1207,6 +1252,7 @@
     dom.btnOcarinaHotspot.addEventListener('click', startMelodyDemo);
     dom.btnMic.addEventListener('click', toggleMicrophone);
     dom.btnClearAttempt.addEventListener('click', () => clearCurrentAttempt(false));
+    dom.btnSkipSeal.addEventListener('click', skipCurrentSeal);
     dom.btnNextLevel.addEventListener('click', proceedToNextLevel);
     dom.btnReplayLevel.addEventListener('click', restartLevel3);
   }
