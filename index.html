@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070d24">
+  <meta name="description" content="The Hidden Constellation – Ein interaktives Escape-Room-Sternenrätsel.">
+  <title>The Hidden Constellation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-root" class="game-root phase-day" aria-label="The Hidden Constellation – Escape Room Rätsel">
+
+    <!-- Seamless fullscreen viewport stage -->
+    <div id="scene-viewport" class="scene-viewport">
+      <!-- Aspect-locked 16:9 world so images, mountains, sun, stars, and lines stay pixel-aligned -->
+      <div id="scene-world" class="scene-world">
+
+        <!-- Layer 1: Full background sky + landscape (Day & Night crossfade) -->
+        <img
+          id="bg-day"
+          class="scene-layer scene-img"
+          src="assets/day-landscape.png"
+          alt="Sonnige Low-Poly-Landschaft mit Bergen und grüner Wiese"
+          draggable="false"
+        >
+        <img
+          id="bg-night"
+          class="scene-layer scene-img scene-night"
+          src="assets/night-landscape.png"
+          alt="Sternenklarer Nachthimmel über der Low-Poly-Landschaft"
+          draggable="false"
+        >
+
+        <!-- Layer 2: Dynamic sunset / twilight atmospheric glow behind the mountains -->
+        <div id="sunset-glow" class="scene-layer sunset-glow" aria-hidden="true"></div>
+
+        <!-- Layer 3: Draggable Sun (moves BEHIND the mountain foreground silhouette!) -->
+        <div
+          id="sun-handle"
+          class="sun-handle"
+          role="slider"
+          tabindex="0"
+          aria-label="Ziehe die Sonne nach unten, um die Nacht herbeizuführen"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="sun-halo-outer" aria-hidden="true"></div>
+          <div class="sun-rays" aria-hidden="true"></div>
+          <div class="sun-halo-inner" aria-hidden="true"></div>
+          <div class="sun-core" aria-hidden="true"></div>
+        </div>
+
+        <!-- Layer 4: Foreground Mountain & Tree Mask (lets the sun literally set behind the peaks!) -->
+        <div class="scene-layer foreground-mask" aria-hidden="true">
+          <img
+            id="fg-day"
+            class="scene-layer scene-img"
+            src="assets/day-landscape.png"
+            alt=""
+            draggable="false"
+          >
+          <img
+            id="fg-night"
+            class="scene-layer scene-img scene-night"
+            src="assets/night-landscape.png"
+            alt=""
+            draggable="false"
+          >
+        </div>
+
+        <!-- Layer 5: Ambient twinkling stardust & celebration particles -->
+        <canvas id="sky-canvas" class="scene-layer sky-canvas" aria-hidden="true"></canvas>
+
+        <!-- Layer 6: Constellation SVG lines (drawn dynamically between selected star IDs) -->
+        <svg
+          id="constellation-svg"
+          class="scene-layer constellation-svg"
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="line-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4" result="blur1" />
+              <feGaussianBlur stdDeviation="10" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="line-glow-solved" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="6" result="blur1" />
+              <feGaussianBlur stdDeviation="16" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="preview-line-group"></g>
+          <g id="drawn-lines-group"></g>
+        </svg>
+
+        <!-- Layer 7: Interactive Star Nodes (Capricorn + Distraction stars, defined purely in JS) -->
+        <div id="stars-layer" class="scene-layer stars-layer" aria-label="Interaktiver Sternenhimmel"></div>
+
+      </div>
+    </div>
+
+    <!-- Subtle atmospheric vignette -->
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Minimalist Top Controls (Sound Toggle only) -->
+    <div class="top-utility">
+      <button
+        id="btn-sound"
+        class="icon-pill"
+        type="button"
+        aria-label="Ton ein- oder ausschalten"
+        aria-pressed="true"
+        title="Atmosphärische Klänge"
+      >
+        <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Poetic Narrative Hint Banner -->
+    <header id="hint-banner" class="hint-banner" role="status" aria-live="polite">
+      <p id="hint-text" class="hint-text">
+        „Manchmal muss man das Licht verschwinden lassen, um die Wahrheit zu erkennen.“
+      </p>
+    </header>
+
+    <!-- Subtle Feedback Toast (for gentle error messages) -->
+    <div id="feedback-toast" class="feedback-toast" role="alert" aria-live="assertive"></div>
+
+    <!-- Minimalist Night Puzzle Controls (Undo, Reset, Check) -->
+    <nav id="puzzle-controls" class="puzzle-controls" aria-label="Sternbild-Steuerung">
+      <button id="btn-undo" class="glass-action" type="button" disabled aria-label="Letzte Verbindung rückgängig machen">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7v6h6"></path>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+        </svg>
+        <span>Rückgängig</span>
+      </button>
+
+      <button id="btn-reset" class="glass-action" type="button" disabled aria-label="Alle Verbindungen zurücksetzen">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </svg>
+        <span>Zurücksetzen</span>
+      </button>
+
+      <button id="btn-check" class="glass-action glass-action-primary" type="button" disabled aria-label="Sternbild prüfen">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span>Prüfen</span>
+      </button>
+    </nav>
+
+    <!-- Zodiac Question Panel (appears bottom-center after constellation is solved, leaving the glowing stars visible above!) -->
+    <section id="question-panel" class="question-panel" aria-hidden="true" aria-labelledby="question-title">
+      <div class="question-card">
+        <p class="question-success">„Du hast deinen Platz zwischen den Sternen gefunden.“</p>
+        <h2 id="question-title" class="question-prompt">
+          Welches Sternzeichen hast du gerade am Himmel entdeckt?
+        </h2>
+        <form id="zodiac-form" class="zodiac-form" autocomplete="off" novalidate>
+          <div class="input-row">
+            <input
+              id="zodiac-input"
+              class="zodiac-input"
+              type="text"
+              name="zodiac"
+              placeholder="Sternzeichen eingeben …"
+              aria-label="Name des entdeckten Sternzeichens"
+              spellcheck="false"
+            >
+            <button id="btn-submit-zodiac" class="glass-action glass-action-primary" type="submit">
+              <span>Bestätigen</span>
+            </button>
+          </div>
+          <p id="zodiac-error" class="zodiac-error" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Final Level Complete Overlay -->
+    <section id="completion-overlay" class="completion-overlay" aria-hidden="true" aria-labelledby="completion-heading">
+      <div class="completion-card">
+        <div class="completion-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="54" stroke="rgba(182,216,255,0.28)" stroke-width="1" stroke-dasharray="3 5" />
+            <circle cx="60" cy="60" r="44" stroke="rgba(255,228,158,0.22)" stroke-width="1" />
+            <!-- Miniature Capricorn glow silhouette -->
+            <polyline points="72,22 72,34 55,61 40,73 34,85 45,84 62,82 83,70 72,34" stroke="#b9dcff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="72" cy="22" r="3.4" fill="#fff7d6" />
+            <circle cx="72" cy="34" r="2.6" fill="#d7ecff" />
+            <circle cx="55" cy="61" r="2.4" fill="#d7ecff" />
+            <circle cx="40" cy="73" r="2.4" fill="#d7ecff" />
+            <circle cx="34" cy="85" r="3.2" fill="#fff7d6" />
+            <circle cx="45" cy="84" r="2.1" fill="#d7ecff" />
+            <circle cx="62" cy="82" r="2.4" fill="#d7ecff" />
+            <circle cx="83" cy="70" r="3.2" fill="#fff7d6" />
+          </svg>
+        </div>
+
+        <span class="completion-kicker">Rätsel I gelöst · Steinbock</span>
+        <h1 id="completion-heading" class="completion-title">Die Sterne weisen dir den Weg</h1>
+        <p class="completion-quote">
+          „Du hast deinen Platz zwischen den Sternen gefunden.“
+        </p>
+        <p class="completion-copy">
+          Das Sternbild des Steinbocks leuchtet nun klar über den Bergen und öffnet das Tor zum nächsten Kapitel deiner Reise.
+        </p>
+
+        <div class="completion-actions">
+          <button id="btn-next-level" class="glass-action glass-action-gold" type="button">
+            <span>Weiter zu Rätsel 2</span>
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <button id="btn-replay" class="glass-action glass-action-subtle" type="button">
+            <span>Rätsel erneut spielen</span>
+          </button>
+        </div>
+
+        <p id="next-level-status" class="next-level-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

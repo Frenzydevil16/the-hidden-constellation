@@ -1,0 +1,1071 @@
+/* ==========================================================================
+   The Hidden Constellation – Escape Room Puzzle
+   Low-Poly Atmospheric Indie Game Styling
+   ========================================================================== */
+
+:root {
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-body: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --night-progress: 0;
+  --sky-top-day: #1d64c4;
+  --sky-top-night: #04081a;
+
+  --glass-bg: rgba(11, 18, 44, 0.56);
+  --glass-bg-hover: rgba(20, 32, 72, 0.72);
+  --glass-border: rgba(188, 214, 255, 0.24);
+  --glass-border-strong: rgba(208, 230, 255, 0.48);
+
+  --text-light: #f4f7ff;
+  --text-muted: rgba(226, 236, 255, 0.78);
+  --star-blue: #cfe6ff;
+  --star-gold: #ffe9a8;
+  --danger-soft: #ffb4c2;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #050918;
+  color: var(--text-light);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* ==========================================================================
+   Fullscreen Stage & Aspect-Locked 16:9 World
+   ========================================================================== */
+
+.game-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #060b20 0%, #0a1430 62%, #0c1b15 100%);
+}
+
+.scene-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Sized dynamically by script.js to maintain an exact 16:9 coordinate space
+   that fills desktop viewports edge-to-edge while preserving safe star bounds on mobile */
+.scene-world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-img {
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.scene-night {
+  opacity: var(--night-progress);
+  will-change: opacity;
+}
+
+/* ==========================================================================
+   Sunset / Twilight Atmospheric Glow (peaking as sun nears mountain valley)
+   ========================================================================== */
+
+.sunset-glow {
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 48% at 50% 56%,
+      rgba(255, 166, 84, 0.72) 0%,
+      rgba(242, 102, 110, 0.44) 36%,
+      rgba(128, 66, 168, 0.28) 68%,
+      rgba(16, 18, 52, 0) 100%
+    );
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+/* ==========================================================================
+   Draggable Sun
+   ========================================================================== */
+
+.sun-handle {
+  position: absolute;
+  left: 50%;
+  top: 33.7%;
+  width: 10.6%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: grab;
+  z-index: 4;
+  touch-action: none;
+  outline: none;
+  will-change: top, transform, opacity;
+  transition: filter 0.25s ease;
+}
+
+/* Expand invisible touch/grab hit area for effortless finger & mouse dragging */
+.sun-handle::before {
+  content: '';
+  position: absolute;
+  inset: -38%;
+  border-radius: 50%;
+}
+
+.sun-handle:hover .sun-core,
+.sun-handle:focus-visible .sun-core {
+  transform: scale(1.06);
+}
+
+.sun-handle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 245, 180, 0.75);
+}
+
+.sun-handle.is-dragging {
+  cursor: grabbing;
+}
+
+.sun-handle.is-gone {
+  pointer-events: none;
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+.sun-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 46% 44%,
+    #fffef0 0%,
+    #fff7a8 48%,
+    #ffe773 84%,
+    #ffd152 100%
+  );
+  box-shadow:
+    0 0 28px rgba(255, 240, 145, 0.92),
+    0 0 65px rgba(255, 206, 94, 0.62);
+  transition: transform 0.28s var(--ease-smooth), background 0.2s linear;
+}
+
+.sun-halo-inner {
+  position: absolute;
+  inset: -44%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 138, 0.56) 0%,
+    rgba(255, 198, 102, 0.25) 48%,
+    rgba(255, 178, 92, 0) 74%
+  );
+  pointer-events: none;
+  animation: sunBreathe 4.2s ease-in-out infinite;
+}
+
+.sun-halo-outer {
+  position: absolute;
+  inset: -115%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 140, 0.34) 0%,
+    rgba(255, 192, 118, 0.14) 44%,
+    rgba(255, 170, 102, 0) 72%
+  );
+  pointer-events: none;
+  animation: sunBreathe 5.8s ease-in-out infinite reverse;
+}
+
+.sun-rays {
+  position: absolute;
+  inset: -82%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.45;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 244, 178, 0.34) 0deg 4deg,
+    rgba(255, 244, 178, 0) 4deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 24%, rgba(0, 0, 0, 0) 70%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 24%, rgba(0, 0, 0, 0) 70%);
+  animation: sunRotate 48s linear infinite;
+}
+
+@keyframes sunBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+
+@keyframes sunRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Mountain & Pine Foreground Silhouette Mask
+   Traced directly from day-landscape.png so the sun sets BEHIND the peaks!
+   ========================================================================== */
+
+.foreground-mask {
+  z-index: 6;
+  pointer-events: none;
+  clip-path: polygon(
+    0% 100%,
+    0% 53.2%,
+    1.56% 46.4%,
+    3.12% 41.9%,
+    4.69% 37.4%,
+    6.25% 36.6%,
+    7.81% 42.7%,
+    9.38% 53.8%,
+    10.94% 56.6%,
+    12.5% 52.9%,
+    14.06% 50.3%,
+    15.62% 57.4%,
+    17.19% 59.7%,
+    18.75% 61.0%,
+    20.31% 57.4%,
+    21.88% 60.0%,
+    23.44% 57.9%,
+    25% 56.0%,
+    28.12% 54.9%,
+    31.25% 49.5%,
+    34.38% 46.7%,
+    37.5% 44.3%,
+    39.6% 41.4%,
+    40.8% 41.9%,
+    43.75% 46.7%,
+    46.88% 48.5%,
+    50% 52.9%,
+    51.5% 54.0%,
+    54.6% 51.8%,
+    57.7% 47.3%,
+    60.86% 43.2%,
+    64.0% 47.5%,
+    67.1% 50.8%,
+    70.2% 53.2%,
+    74.9% 51.8%,
+    78.0% 54.6%,
+    81.2% 57.4%,
+    85.9% 59.3%,
+    87.4% 52.0%,
+    89.0% 62.4%,
+    92.1% 53.0%,
+    95.24% 39.9%,
+    98.36% 50.0%,
+    100% 56.9%,
+    100% 100%
+  );
+}
+
+/* ==========================================================================
+   Ambient Sky Canvas & Constellation SVG
+   ========================================================================== */
+
+.sky-canvas {
+  z-index: 7;
+  pointer-events: none;
+}
+
+.constellation-svg {
+  z-index: 9;
+  pointer-events: none;
+}
+
+.constellation-line {
+  stroke: rgba(196, 228, 255, 0.9);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  filter: url(#line-glow);
+  transition: stroke 0.6s ease, stroke-width 0.6s ease, opacity 0.4s ease;
+}
+
+.constellation-line.is-error {
+  stroke: rgba(255, 148, 178, 0.92);
+}
+
+.constellation-line.is-solved {
+  stroke: #e4f3ff;
+  stroke-width: 3.6;
+  filter: url(#line-glow-solved);
+  animation: linePulseSolved 2.8s ease-in-out infinite;
+}
+
+.preview-line {
+  stroke: rgba(192, 224, 255, 0.36);
+  stroke-width: 1.7;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+}
+
+@keyframes linePulseSolved {
+  0%, 100% { opacity: 0.92; stroke-width: 3.4; }
+  50% { opacity: 1; stroke-width: 4.4; }
+}
+
+/* ==========================================================================
+   Interactive Stars Layer
+   ========================================================================== */
+
+.stars-layer {
+  z-index: 10;
+  pointer-events: none;
+}
+
+.phase-night .stars-layer {
+  pointer-events: auto;
+}
+
+.star-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.25s var(--ease-smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phase-night .star-node {
+  pointer-events: auto;
+}
+
+.phase-solved .star-node,
+.phase-complete .star-node {
+  pointer-events: none;
+  cursor: default;
+}
+
+.star-node:focus-visible .star-ring {
+  opacity: 0.9;
+  transform: scale(1.25);
+}
+
+.star-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease-smooth), opacity 0.3s ease;
+}
+
+.star-core {
+  position: relative;
+  border-radius: 50%;
+  background: #ffffff;
+  pointer-events: none;
+  transition: transform 0.25s var(--ease-smooth), box-shadow 0.35s ease;
+  animation: starTwinkle var(--twinkle-dur, 3.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+/* Optional crisp 4-point star flare for brighter stars (both Capricorn & decoys) */
+.star-flare {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.78;
+  transition: transform 0.35s var(--ease-smooth), opacity 0.35s ease;
+}
+
+.star-flare::before,
+.star-flare::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(230, 243, 255, 0.95) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.star-flare::before {
+  width: var(--flare-size, 22px);
+  height: 1.5px;
+}
+
+.star-flare::after {
+  width: 1.5px;
+  height: var(--flare-size, 22px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(230, 243, 255, 0.95) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.star-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(190, 226, 255, 0.78);
+  box-shadow: 0 0 12px rgba(140, 200, 255, 0.55);
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.25s var(--ease-smooth);
+}
+
+/* Star sizes */
+.star-node[data-size="sm"] .star-core {
+  width: 4.5px;
+  height: 4.5px;
+  box-shadow: 0 0 8px 2px rgba(185, 214, 255, 0.7);
+}
+.star-node[data-size="sm"] .star-glow {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle, rgba(176, 208, 255, 0.42) 0%, rgba(120, 164, 255, 0) 72%);
+}
+
+.star-node[data-size="md"] .star-core {
+  width: 6.2px;
+  height: 6.2px;
+  box-shadow: 0 0 11px 3px rgba(196, 226, 255, 0.85);
+}
+.star-node[data-size="md"] .star-glow {
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(circle, rgba(178, 216, 255, 0.5) 0%, rgba(120, 168, 255, 0) 72%);
+}
+
+.star-node[data-size="lg"] .star-core {
+  width: 7.8px;
+  height: 7.8px;
+  box-shadow: 0 0 14px 4px rgba(212, 236, 255, 0.95);
+}
+.star-node[data-size="lg"] .star-glow {
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, rgba(186, 224, 255, 0.62) 0%, rgba(128, 178, 255, 0) 74%);
+}
+
+/* Star subtle natural color tints */
+.star-node[data-tint="warm"] .star-core { background: #fff9e6; }
+.star-node[data-tint="violet"] .star-core { background: #f1eaff; }
+.star-node[data-tint="blue"] .star-core { background: #eef6ff; }
+
+/* Hover & Selection States */
+.star-node:hover .star-ring {
+  opacity: 0.65;
+  transform: scale(1);
+}
+
+.star-node:hover .star-core {
+  transform: scale(1.28);
+}
+
+.star-node.is-selected .star-core {
+  transform: scale(1.38);
+  background: #ffffff;
+  box-shadow:
+    0 0 14px 4px rgba(188, 228, 255, 1),
+    0 0 28px 8px rgba(122, 188, 255, 0.72);
+}
+
+.star-node.is-selected .star-ring {
+  opacity: 0.72;
+  transform: scale(0.95);
+}
+
+.star-node.is-active .star-ring {
+  opacity: 1;
+  transform: scale(1.18);
+  border-color: rgba(255, 240, 188, 0.92);
+  box-shadow: 0 0 16px rgba(255, 228, 152, 0.75);
+  animation: activeRingPulse 1.8s ease-in-out infinite;
+}
+
+.star-node.is-solved-star .star-core {
+  transform: scale(1.65);
+  background: #ffffff;
+  box-shadow:
+    0 0 18px 6px rgba(226, 245, 255, 1),
+    0 0 38px 12px rgba(145, 205, 255, 0.9),
+    0 0 56px 16px rgba(255, 232, 165, 0.45);
+  animation: solvedStarBloom 2.4s ease-in-out infinite;
+}
+
+.star-node.is-solved-star .star-flare {
+  opacity: 1;
+  transform: scale(1.55);
+}
+
+.star-node.is-solved-star .star-ring {
+  opacity: 0;
+}
+
+.star-node.is-dimmed {
+  opacity: 0.45 !important;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.82; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes activeRingPulse {
+  0%, 100% { transform: scale(1.1); opacity: 0.85; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+@keyframes solvedStarBloom {
+  0%, 100% { transform: scale(1.55); }
+  50% { transform: scale(1.85); }
+}
+
+/* ==========================================================================
+   Vignette & Minimalist UI Overlays
+   ========================================================================== */
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 48%,
+    rgba(0, 0, 0, 0) 56%,
+    rgba(4, 8, 22, 0.42) 100%
+  );
+}
+
+.top-utility {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 30;
+}
+
+.icon-pill {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 22, 52, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.icon-pill:hover {
+  background: rgba(20, 34, 76, 0.68);
+  border-color: rgba(255, 255, 255, 0.46);
+  transform: translateY(-1px);
+}
+
+.icon-svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-pill[aria-pressed="true"] .icon-sound-off { display: none; }
+.icon-pill[aria-pressed="false"] .icon-sound-on { display: none; }
+
+/* Poetic Hint Banner */
+.hint-banner {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: min(88vw, 680px);
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: rgba(10, 18, 44, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease-smooth), transform 0.45s var(--ease-smooth), background 0.6s ease;
+}
+
+.phase-day .hint-banner {
+  background: rgba(16, 48, 102, 0.36);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.phase-solved .hint-banner,
+.phase-complete .hint-banner {
+  opacity: 0;
+  transform: translate(-50%, -12px);
+}
+
+.hint-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.86rem, 1.45vw, 1.08rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: #f8faff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.45s ease;
+}
+
+.hint-text.is-fading {
+  opacity: 0;
+}
+
+/* Subtle Error / Info Feedback Toast */
+.feedback-toast {
+  position: fixed;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
+  left: 50%;
+  transform: translate(-50%, 10px);
+  z-index: 28;
+  max-width: min(88vw, 520px);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(24, 16, 46, 0.82);
+  border: 1px solid rgba(255, 178, 198, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffe4eb;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+}
+
+.feedback-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Night Puzzle Action Bar
+   ========================================================================== */
+
+.puzzle-controls {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translate(-50%, 24px);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px;
+  border-radius: 999px;
+  background: rgba(8, 14, 34, 0.62);
+  border: 1px solid rgba(184, 214, 255, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+}
+
+.phase-night .puzzle-controls {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.glass-action {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 10px 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.25s ease,
+    transform 0.18s var(--ease-smooth),
+    opacity 0.2s ease;
+}
+
+.glass-action:hover:not(:disabled) {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(105, 168, 255, 0.22);
+}
+
+.glass-action:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.glass-action:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.glass-action-primary {
+  background: linear-gradient(135deg, rgba(64, 118, 214, 0.68), rgba(102, 86, 206, 0.68));
+  border-color: rgba(196, 224, 255, 0.46);
+}
+
+.glass-action-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(78, 136, 236, 0.84), rgba(120, 102, 226, 0.84));
+  box-shadow: 0 8px 26px rgba(124, 180, 255, 0.36);
+}
+
+.glass-action-gold {
+  background: linear-gradient(135deg, rgba(224, 178, 86, 0.88), rgba(196, 134, 62, 0.88));
+  border-color: rgba(255, 236, 178, 0.72);
+  color: #161022;
+  padding: 13px 26px;
+  font-size: 0.98rem;
+}
+
+.glass-action-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(242, 198, 106, 0.96), rgba(214, 150, 74, 0.96));
+  border-color: #fff4cf;
+  box-shadow: 0 10px 30px rgba(255, 212, 118, 0.38);
+}
+
+.glass-action-subtle {
+  background: rgba(16, 24, 54, 0.44);
+  border-color: rgba(188, 214, 255, 0.2);
+  color: var(--text-muted);
+  padding: 12px 22px;
+}
+
+.action-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Zodiac Question Panel (Shown Below the Glowing Constellation)
+   ========================================================================== */
+
+.question-panel {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translate(-50%, 36px);
+  z-index: 32;
+  width: min(92vw, 560px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+}
+
+.phase-solved .question-panel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.question-card {
+  padding: 24px 28px 22px;
+  border-radius: 24px;
+  background: rgba(8, 14, 36, 0.76);
+  border: 1px solid rgba(194, 224, 255, 0.3);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  text-align: center;
+}
+
+.question-success {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.16rem);
+  color: var(--star-gold);
+  letter-spacing: 0.03em;
+  margin-bottom: 10px;
+  text-shadow: 0 0 18px rgba(255, 222, 132, 0.42);
+}
+
+.question-prompt {
+  font-family: var(--font-body);
+  font-size: clamp(0.96rem, 1.5vw, 1.06rem);
+  font-weight: 500;
+  color: var(--text-light);
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.zodiac-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.zodiac-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(188, 218, 255, 0.34);
+  background: rgba(5, 10, 28, 0.74);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.zodiac-input::placeholder {
+  color: rgba(202, 218, 250, 0.48);
+}
+
+.zodiac-input:focus {
+  border-color: rgba(206, 232, 255, 0.78);
+  background: rgba(7, 14, 38, 0.88);
+  box-shadow: 0 0 0 3px rgba(132, 190, 255, 0.24);
+}
+
+.zodiac-input.is-shake {
+  animation: gentleShake 0.42s ease;
+  border-color: rgba(255, 162, 186, 0.72);
+}
+
+.zodiac-error {
+  min-height: 1.25em;
+  font-size: 0.86rem;
+  color: var(--danger-soft);
+  letter-spacing: 0.01em;
+}
+
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  68% { transform: translateX(-4px); }
+  85% { transform: translateX(3px); }
+}
+
+/* ==========================================================================
+   Level Complete Screen
+   ========================================================================== */
+
+.completion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(18, 28, 68, 0.52) 0%,
+    rgba(5, 9, 24, 0.84) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s var(--ease-smooth);
+}
+
+.phase-complete .completion-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.completion-card {
+  width: min(92vw, 520px);
+  padding: 34px 32px 30px;
+  border-radius: 28px;
+  background: linear-gradient(165deg, rgba(16, 24, 58, 0.88), rgba(8, 12, 32, 0.92));
+  border: 1px solid rgba(202, 226, 255, 0.28);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(114, 152, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  text-align: center;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.85s var(--ease-smooth);
+}
+
+.phase-complete .completion-card {
+  transform: translateY(0) scale(1);
+}
+
+.completion-emblem {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 0 18px rgba(154, 206, 255, 0.45));
+}
+
+.completion-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--star-blue);
+  margin-bottom: 10px;
+}
+
+.completion-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.38rem, 2.8vw, 1.82rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.completion-quote {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--star-gold);
+  margin-bottom: 12px;
+}
+
+.completion-copy {
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+  margin-bottom: 26px;
+}
+
+.completion-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.next-level-status {
+  margin-top: 14px;
+  min-height: 1.2em;
+  font-size: 0.86rem;
+  color: var(--star-blue);
+}
+
+/* ==========================================================================
+   Responsive Tweaks (Tablet & Smartphone)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .hint-banner {
+    top: max(14px, env(safe-area-inset-top));
+    width: calc(100vw - 76px);
+    left: 14px;
+    transform: none;
+    padding: 9px 14px;
+    border-radius: 18px;
+    text-align: left;
+  }
+
+  .phase-solved .hint-banner,
+  .phase-complete .hint-banner {
+    transform: translateY(-12px);
+  }
+
+  .puzzle-controls {
+    gap: 5px;
+    padding: 5px;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+  }
+
+  .glass-action {
+    padding: 8px 11px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  .action-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .question-card {
+    padding: 20px 18px 18px;
+    border-radius: 20px;
+  }
+
+  .input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .completion-card {
+    padding: 26px 22px 24px;
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-halo-inner,
+  .sun-halo-outer,
+  .sun-rays,
+  .star-core,
+  .constellation-line.is-solved {
+    animation: none !important;
+  }
+}
