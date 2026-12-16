@@ -481,7 +481,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 84px 20px 24px;
+  padding: 78px 16px 20px;
   transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
 }
 
@@ -492,9 +492,9 @@ body {
 
 .wing-panel {
   pointer-events: auto;
-  width: clamp(248px, 23vw, 316px);
-  padding: 16px 16px 16px;
-  border-radius: 18px;
+  width: clamp(208px, 23.5vw, 308px);
+  padding: clamp(11px, 1.3vw, 16px);
+  border-radius: 16px;
   background:
     radial-gradient(ellipse 90% 55% at 50% 0%, rgba(86, 178, 224, 0.14), rgba(0, 0, 0, 0) 70%),
     linear-gradient(180deg, rgba(13, 23, 37, 0.86) 0%, rgba(6, 11, 20, 0.92) 100%);
@@ -509,7 +509,7 @@ body {
     inset 0 0 0 5px rgba(235, 202, 134, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .right-panel-head {
@@ -904,13 +904,15 @@ body {
 .live-pitch-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 13px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: linear-gradient(180deg, rgba(16, 28, 44, 0.88), rgba(9, 16, 26, 0.94));
   border: 1px solid rgba(235, 202, 134, 0.26);
   box-shadow: inset 0 1px 0 rgba(255, 236, 184, 0.14);
-  min-width: 184px;
+  width: 100%;
+  min-width: 0;
 }
 
 .mic-dot {
@@ -1249,14 +1251,57 @@ body {
 }
 
 /* ==========================================================================
-   Responsive Design (Tablet & Smartphone)
-   On narrow portrait screens, shift the temple stage gently upward so the
-   Ocarina stays visibly perched above the compact bottom dock!
+   PC Side-Pane & Medium Window Tuning (580px – 1060px):
+   Keep Left/Right Wing Panels flanking the center so the ENTIRE Ocarina & Altar
+   stay 100% unobstructed even in split-screen PC browser windows!
    ========================================================================== */
 
-@media (max-width: 980px) {
+@media (max-width: 1060px) and (min-width: 581px) {
+  .temple-hint {
+    width: min(62vw, 560px);
+    padding: 7px 18px;
+  }
+
+  .temple-hint::before,
+  .temple-hint::after {
+    display: none;
+  }
+
+  .melody-console {
+    padding: 72px 10px 14px;
+  }
+
+  .wing-panel {
+    width: clamp(190px, 25vw, 240px);
+    padding: 10px 10px 11px;
+    gap: 8px;
+  }
+
+  .note-slots {
+    gap: 6px;
+    min-height: 58px;
+  }
+
+  .note-slot {
+    width: 48px;
+  }
+
+  .note-symbol {
+    width: 30px;
+    height: 30px;
+    font-size: 0.82rem;
+  }
+
+  .temple-btn {
+    padding: 8px 10px;
+    font-size: 0.7rem;
+  }
+}
+
+/* Narrow fallback only below 580px */
+@media (max-width: 580px) {
   .temple-stage {
-    transform: translateY(-16%);
+    transform: translateY(-18%);
   }
 
   .skip-seal-btn {
