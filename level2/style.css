@@ -1139,7 +1139,7 @@ body {
   justify-content: center;
   gap: 12px;
   padding: 20px;
-  transition: opacity 0.75s var(--ease-smooth), backdrop-filter 0.75s ease;
+  transition: opacity 0.35s var(--ease-smooth), backdrop-filter 0.35s ease;
 }
 
 .window-pane.is-wiped .window-fog {
@@ -1160,7 +1160,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transform: scale(0.96);
-  transition: opacity 0.75s ease 0.15s, transform 0.75s var(--ease-smooth) 0.15s;
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-smooth);
 }
 
 .window-pane.is-wiped .window-riddle-wrap {
