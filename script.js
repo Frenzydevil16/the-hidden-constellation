@@ -16,7 +16,7 @@
    * Bleibt der Wert leer, erscheint ein eleganter Platzhalter-Hinweis.
    */
   const LEVEL_CONFIG = {
-    nextLevelUrl: '',
+    nextLevelUrl: 'level2/index.html',
     sunStartY: 33.7,       // % in 16:9 scene coordinates (matches original sky)
     sunEndY: 64.5,         // % where sun has completely set behind the mountains
     sunCompleteThreshold: 0.88,

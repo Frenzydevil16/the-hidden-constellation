@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0e14">
+  <meta name="description" content="Das vergessene Passwort – Level 2 des interaktiven Escape-Room-Spiels.">
+  <title>Das vergessene Passwort – Escape Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="level2-root" class="level2-root" aria-label="Level 2: Das vergessene Passwort">
+
+    <!-- Fullscreen / Horizontally Pannable Interactive Room Viewport -->
+    <div id="room-viewport" class="room-viewport">
+      <div id="room-stage" class="room-stage">
+
+        <!-- Layer 1: Atmospheric Study Room Artwork (16:9) -->
+        <img
+          id="room-bg"
+          class="room-layer room-bg"
+          src="assets/room-study.jpg"
+          alt="Dunkles, geheimnisvolles Arbeitszimmer bei Regen mit Schreibtisch, Laptop, Bücherregal und Gemälde"
+          draggable="false"
+        >
+
+        <!-- Layer 2: Dynamic Warm Desk Lamp Beam (intensifies when lamp is switched on) -->
+        <div id="lamp-glow-layer" class="room-layer lamp-glow-layer" aria-hidden="true"></div>
+
+        <!-- Layer 3: Subtle Unlocked Laptop Screen Glow (appears once password is solved) -->
+        <div id="laptop-unlocked-glow" class="room-layer laptop-unlocked-glow" aria-hidden="true"></div>
+
+        <!-- Layer 4: Animated Rain & Floating Lamp Dust Motes Canvas -->
+        <canvas id="atmosphere-canvas" class="room-layer atmosphere-canvas" aria-hidden="true"></canvas>
+
+        <!-- Layer 5: Interactive Room Hotspots (Zero dead decorations!) -->
+        <div id="hotspots-layer" class="room-layer hotspots-layer" aria-label="Interaktive Gegenstände im Raum">
+
+          <!-- 1. Alter Laptop (Center Desk) -->
+          <button
+            type="button"
+            class="hotspot hotspot-laptop"
+            data-object="laptop"
+            style="left: 49.9%; top: 54.6%; width: 13.8%; height: 18.6%;"
+            aria-label="Alten Laptop untersuchen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Alter Laptop</span>
+          </button>
+
+          <!-- 2. Geheimnisvoller Zettel auf dem Schreibtisch -->
+          <button
+            type="button"
+            class="hotspot hotspot-note"
+            data-object="note"
+            style="left: 60.2%; top: 62.2%; width: 6.4%; height: 6.2%;"
+            aria-label="Geheimnisvollen Zettel auf dem Schreibtisch lesen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Geheimnisvoller Zettel</span>
+          </button>
+
+          <!-- 3. Schreibtischlampe -->
+          <button
+            type="button"
+            class="hotspot hotspot-lamp"
+            data-object="lamp"
+            style="left: 61.4%; top: 51.4%; width: 6.4%; height: 14.5%;"
+            aria-label="Schreibtischlampe bedienen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Schreibtischlampe</span>
+          </button>
+
+          <!-- 4. Bücherregal (Clue I) -->
+          <button
+            type="button"
+            class="hotspot hotspot-bookshelf"
+            data-object="bookshelf"
+            style="left: 72.8%; top: 38.0%; width: 12.2%; height: 28.0%;"
+            aria-label="Bücherregal durchsuchen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Bücherregal</span>
+          </button>
+
+          <!-- 5. Gemälde an der Wand (Clue II) -->
+          <button
+            type="button"
+            class="hotspot hotspot-painting"
+            data-object="painting"
+            style="left: 20.1%; top: 20.4%; width: 7.4%; height: 15.2%;"
+            aria-label="Gemälde an der Wand untersuchen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Gemälde an der Wand</span>
+          </button>
+
+          <!-- 6. Regenfenster (Clue III) -->
+          <button
+            type="button"
+            class="hotspot hotspot-window"
+            data-object="window"
+            style="left: 36.8%; top: 35.8%; width: 14.0%; height: 28.0%;"
+            aria-label="Regenfenster genauer betrachten"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Regenfenster</span>
+          </button>
+
+          <!-- 7. Antiker Globus im Regal -->
+          <button
+            type="button"
+            class="hotspot hotspot-globe"
+            data-object="globe"
+            style="left: 86.2%; top: 52.8%; width: 5.2%; height: 9.2%;"
+            aria-label="Antiken Globus untersuchen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Antiker Globus</span>
+          </button>
+
+          <!-- 8. Kaffeetasse auf dem Schreibtisch -->
+          <button
+            type="button"
+            class="hotspot hotspot-mug"
+            data-object="mug"
+            style="left: 65.1%; top: 60.2%; width: 3.4%; height: 5.8%;"
+            aria-label="Tasse auf dem Schreibtisch ansehen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Alte Tasse</span>
+          </button>
+
+          <!-- 9. Ledersessel & Bücherstapel links -->
+          <button
+            type="button"
+            class="hotspot hotspot-armchair"
+            data-object="armchair"
+            style="left: 6.4%; top: 72.0%; width: 11.4%; height: 22.0%;"
+            aria-label="Ledersessel und Bücherstapel untersuchen"
+          >
+            <span class="hotspot-pulse" aria-hidden="true"></span>
+            <span class="hotspot-label">Ledersessel</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Atmospheric Vignette -->
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Top HUD: Clue Journal Button + Atmospheric Narrative Banner + Sound Toggle -->
+    <div class="hud-top">
+      <button
+        id="btn-journal"
+        class="hud-pill journal-pill"
+        type="button"
+        aria-label="Entdeckte Spuren im Notizbuch öffnen"
+      >
+        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="journal-label">Spuren</span>
+        <span class="clue-dots" aria-hidden="true">
+          <span class="clue-dot" data-clue="1" title="Spur I">I</span>
+          <span class="clue-dot" data-clue="2" title="Spur II">II</span>
+          <span class="clue-dot" data-clue="3" title="Spur III">III</span>
+          <span class="clue-dot" data-clue="4" title="Spur IV">IV</span>
+        </span>
+      </button>
+
+      <header id="room-banner" class="room-banner" role="status" aria-live="polite">
+        <span class="banner-chapter">Kapitel II · Das vergessene Passwort</span>
+        <p id="banner-text" class="banner-text">
+          Der alte Laptop verlangt ein Passwort. Durchsuche den Raum nach verborgenen Spuren.
+        </p>
+      </header>
+
+      <button
+        id="btn-sound"
+        class="hud-pill icon-only"
+        type="button"
+        aria-label="Ton ein- oder ausschalten"
+        aria-pressed="true"
+        title="Atmosphärische Klänge"
+      >
+        <svg class="hud-icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="hud-icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Subtle Floating Status Toast -->
+    <div id="room-toast" class="room-toast" role="status" aria-live="polite"></div>
+
+    <!-- Compact Quick-Explore Bar (especially handy on portrait smartphones!) -->
+    <nav id="mobile-dock" class="mobile-dock" aria-label="Schnellzugriff auf Gegenstände">
+      <button type="button" class="dock-btn" data-object="laptop">Laptop</button>
+      <button type="button" class="dock-btn" data-object="note">Zettel</button>
+      <button type="button" class="dock-btn" data-object="lamp">Lampe</button>
+      <button type="button" class="dock-btn" data-object="bookshelf">Regal</button>
+      <button type="button" class="dock-btn" data-object="painting">Gemälde</button>
+      <button type="button" class="dock-btn" data-object="window">Fenster</button>
+    </nav>
+
+    <!-- ====================================================================
+         Interactive Inspection Modal Backdrop (Shared Container)
+         ==================================================================== -->
+    <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true">
+      <div
+        id="modal-dialog"
+        class="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <button id="btn-modal-close" class="modal-close" type="button" aria-label="Ansicht schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         Level Complete Overlay (Unlocked after Laptop opens!)
+         ==================================================================== -->
+    <section id="complete-overlay" class="complete-overlay" aria-hidden="true" aria-labelledby="complete-title">
+      <div class="complete-card">
+        <div class="complete-emblem" aria-hidden="true">
+          <svg viewBox="0 0 110 110" fill="none">
+            <circle cx="55" cy="55" r="48" stroke="rgba(232, 198, 128, 0.28)" stroke-width="1" stroke-dasharray="3 5" />
+            <circle cx="55" cy="55" r="37" stroke="rgba(164, 212, 255, 0.24)" stroke-width="1" />
+            <!-- Glowing Crescent Moon Icon -->
+            <path
+              d="M64 31C50.5 33 41 44.5 42.5 58C44 71.5 56 81 69.5 79C60.5 76.5 54 68.5 53.5 58.5C53 48 58 37.5 64 31Z"
+              fill="#f7e3ab"
+              stroke="#fff4d2"
+              stroke-width="1.4"
+            />
+            <circle cx="71" cy="43" r="2.2" fill="#d4ebff" />
+            <circle cx="77" cy="53" r="1.5" fill="#fff4d2" />
+          </svg>
+        </div>
+
+        <span class="complete-kicker">Kapitel II gelöst · Das vergessene Passwort</span>
+        <h1 id="complete-title" class="complete-title">Der Laptop wurde entsperrt</h1>
+        <p class="complete-quote">„Im stillen Licht des Mondes werden verborgene Wege sichtbar.“</p>
+        <p class="complete-copy">
+          Zwischen den entschlüsselten Dateien findest du eine geheime Koordinate, die dich zum nächsten Raum deines Abenteuers führt.
+        </p>
+
+        <div class="complete-actions">
+          <button id="btn-next-level" class="action-btn action-btn-gold" type="button">
+            <span>Weiter zu Rätsel 3</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <div class="complete-secondary-row">
+            <button id="btn-replay-level" class="action-btn action-btn-subtle" type="button">
+              <span>Rätsel erneut spielen</span>
+            </button>
+            <a id="btn-back-level1" class="action-btn action-btn-subtle" href="../index.html">
+              <span>Zurück zu Rätsel 1</span>
+            </a>
+          </div>
+        </div>
+
+        <p id="next-level-status" class="next-level-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

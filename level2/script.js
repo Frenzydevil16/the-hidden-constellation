@@ -1,0 +1,1041 @@
+/* ==========================================================================
+   Level 2: Das vergessene Passwort – Escape Room Puzzle
+   100% Standalone Vanilla JS – No external dependencies or Level 1 coupling
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     1. Configuration & Level 3 Integration Hook
+     ------------------------------------------------------------------------ */
+
+  const LEVEL_CONFIG = {
+    expectedPassword: 'mond',
+    nextLevelUrl: '', // Später z. B. '../level3/index.html' eintragen
+  };
+
+  /**
+   * Die vier versteckten Spuren (ergeben kombiniert I -> II -> III -> IV = M-O-N-D).
+   * Kein Hinweis nennt direkt die Lösung – die Spielerin kombiniert die Buchstaben selbst.
+   */
+  const CLUES = {
+    1: {
+      roman: 'I',
+      source: 'Bücherregal',
+      riddle:
+        '„Ich stehe am Anfang jeder Mitternacht, zweimal im Sommer und einmal im Traum – doch im Tag findest du mich nie.“',
+    },
+    2: {
+      roman: 'II',
+      source: 'Gemälde an der Wand',
+      riddle:
+        '„Ohne Anfang, ohne Ende – ein vollkommener Kreis aus Licht. Ich gleiche der Zahl Null und wohne mitten in der Sonne wie im Horizont.“',
+    },
+    3: {
+      roman: 'III',
+      source: 'Regenfenster',
+      riddle:
+        '„Wenn die Sonne sinkt, beginnt meine Zeit. Ich stehe am Anfang der Nacht und der Nebel – und fehle im hellen Tag.“',
+    },
+    4: {
+      roman: 'IV',
+      source: 'Zettel im Licht der Lampe',
+      riddle:
+        '„Ich beginne die Dunkelheit und die Dämmerung – doch in der hellen Sonne sucht man mich vergebens.“',
+    },
+  };
+
+  const SHELF_BOOKS = [
+    {
+      mark: '✦',
+      title: 'Sternenatlas',
+      isClue: false,
+      text: 'Vergilbte Sternenkarten aus dem 19. Jahrhundert. Am Rand ist eine kleine Skizze des Steinbocks eingezeichnet – jemand hat erst kürzlich darin geblättert.',
+    },
+    {
+      mark: '◈',
+      title: 'Chroniken',
+      isClue: false,
+      text: 'Alte Aufzeichnungen über das Haus. Eine Seite erwähnt, dass der Besitzer sein Passwort niemals offen aufschreibt, sondern es in vier Rätseln im Zimmer verbirgt.',
+    },
+    {
+      mark: 'I',
+      title: 'Mitternacht',
+      isClue: true,
+      text: CLUES[1].riddle,
+    },
+    {
+      mark: '❖',
+      title: 'Alte Briefe',
+      isClue: false,
+      text: 'Ein Bündel gebundener Briefe mit Wachssiegel. Darin steht nur: „Vergiss niemals die richtige Reihenfolge – erst zusammen ergeben die vier Zeichen ein Wort.“',
+    },
+    {
+      mark: '✧',
+      title: 'Notizen',
+      isClue: false,
+      text: 'Skizzen einer alten Messinglampe. Am Rand eine Notiz: „Zitronensaft-Tinte bleibt im Dunkeln unsichtbar, bis warmes Licht auf das Papier fällt.“',
+    },
+  ];
+
+  /* ------------------------------------------------------------------------
+     2. Subtle Web Audio Soundscape (Zero External Files)
+     ------------------------------------------------------------------------ */
+
+  const SoundFX = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function getCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freq, dur = 0.28, vol = 0.045, type = 'sine', delay = 0) {
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    }
+
+    return {
+      toggle() {
+        enabled = !enabled;
+        return enabled;
+      },
+      click() {
+        tone(420, 0.12, 0.032, 'triangle');
+      },
+      lampSwitch(on) {
+        tone(on ? 540 : 320, 0.14, 0.045, 'triangle');
+        tone(on ? 720 : 240, 0.18, 0.025, 'sine', 0.04);
+      },
+      clueFound() {
+        [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.48, 0.042, 'sine', i * 0.08));
+      },
+      error() {
+        tone(220, 0.22, 0.048, 'triangle');
+        tone(185, 0.3, 0.042, 'triangle', 0.1);
+      },
+      unlock() {
+        [392.0, 493.88, 587.33, 783.99, 1046.5].forEach((f, i) =>
+          tone(f, 1.4, 0.048, 'sine', i * 0.09)
+        );
+      },
+    };
+  })();
+
+  /* ------------------------------------------------------------------------
+     3. DOM References & Game State
+     ------------------------------------------------------------------------ */
+
+  const dom = {
+    root: document.getElementById('level2-root'),
+    viewport: document.getElementById('room-viewport'),
+    stage: document.getElementById('room-stage'),
+    canvas: document.getElementById('atmosphere-canvas'),
+    bannerText: document.getElementById('banner-text'),
+    toast: document.getElementById('room-toast'),
+    btnJournal: document.getElementById('btn-journal'),
+    btnSound: document.getElementById('btn-sound'),
+    clueDots: Array.from(document.querySelectorAll('.clue-dot')),
+    hotspots: Array.from(document.querySelectorAll('.hotspot')),
+    dockButtons: Array.from(document.querySelectorAll('.dock-btn')),
+    modalBackdrop: document.getElementById('modal-backdrop'),
+    modalBody: document.getElementById('modal-body'),
+    btnModalClose: document.getElementById('btn-modal-close'),
+    completeOverlay: document.getElementById('complete-overlay'),
+    btnNextLevel: document.getElementById('btn-next-level'),
+    btnReplay: document.getElementById('btn-replay-level'),
+    nextLevelStatus: document.getElementById('next-level-status'),
+  };
+
+  const state = {
+    lampOn: false,
+    windowWiped: false,
+    paintingFlipped: false,
+    selectedBookIndex: null,
+    discoveredClues: new Set(),
+    inspectedObjects: new Set(),
+    solved: false,
+    activeModal: null,
+    toastTimer: null,
+  };
+
+  /* ------------------------------------------------------------------------
+     4. Responsive 16:9 Stage Layout (Fullscreen Desktop / Pannable Portrait)
+     ------------------------------------------------------------------------ */
+
+  function layoutRoomStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const ratio = 16 / 9;
+    const viewRatio = vw / vh;
+
+    if (viewRatio < 1.15) {
+      // Portrait / narrow tablet: keep full height, allow horizontal pan across room
+      const stageH = vh;
+      const stageW = Math.round(stageH * ratio);
+      dom.stage.style.width = `${stageW}px`;
+      dom.stage.style.height = `${stageH}px`;
+      dom.viewport.classList.add('is-pannable');
+      // Center initial scroll on the desk & laptop
+      if (!dom.viewport.dataset.centeredOnce) {
+        dom.viewport.scrollLeft = Math.max(0, (stageW - vw) / 2);
+        dom.viewport.dataset.centeredOnce = '1';
+      }
+    } else {
+      dom.viewport.classList.remove('is-pannable');
+      let stageW;
+      let stageH;
+      if (viewRatio >= ratio) {
+        stageW = vw;
+        stageH = vw / ratio;
+      } else {
+        stageH = vh;
+        stageW = vh * ratio;
+      }
+      dom.stage.style.width = `${Math.round(stageW)}px`;
+      dom.stage.style.height = `${Math.round(stageH)}px`;
+    }
+
+    resizeAtmosphereCanvas();
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Ambient Rain & Floating Warm Lamp Dust Motes
+     ------------------------------------------------------------------------ */
+
+  const atmoCtx = dom.canvas.getContext('2d');
+  const rainDrops = [];
+  const dustMotes = [];
+  let lastFrame = 0;
+
+  function initAtmosphereParticles() {
+    rainDrops.length = 0;
+    dustMotes.length = 0;
+
+    // Rain streaks confined cleanly to the two rainy window rectangles
+    for (let i = 0; i < 65; i++) {
+      const inLeftWindow = i < 22;
+      rainDrops.push({
+        x: inLeftWindow ? 0.01 + Math.random() * 0.11 : 0.275 + Math.random() * 0.19,
+        y: 0.08 + Math.random() * 0.48,
+        len: 10 + Math.random() * 14,
+        speed: 0.34 + Math.random() * 0.26,
+        alpha: 0.14 + Math.random() * 0.22,
+        leftWin: inLeftWindow,
+      });
+    }
+
+    // Subtle golden dust motes floating near the desk lamp
+    for (let i = 0; i < 26; i++) {
+      dustMotes.push({
+        x: 0.46 + Math.random() * 0.24,
+        y: 0.38 + Math.random() * 0.3,
+        r: 0.9 + Math.random() * 1.6,
+        vx: (Math.random() - 0.5) * 0.008,
+        vy: -0.004 - Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function resizeAtmosphereCanvas() {
+    const w = dom.stage.clientWidth || 1;
+    const h = dom.stage.clientHeight || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dom.canvas.width = Math.round(w * dpr);
+    dom.canvas.height = Math.round(h * dpr);
+    atmoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function renderAtmosphere(ts) {
+    const dt = lastFrame ? Math.min((ts - lastFrame) / 1000, 0.05) : 0.016;
+    lastFrame = ts;
+
+    const w = dom.stage.clientWidth;
+    const h = dom.stage.clientHeight;
+    atmoCtx.clearRect(0, 0, w, h);
+
+    // 1. Rain streaks outside windows
+    atmoCtx.lineWidth = 1;
+    for (let i = 0; i < rainDrops.length; i++) {
+      const r = rainDrops[i];
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.08 * dt;
+      const maxY = r.leftWin ? 0.58 : 0.55;
+      const minY = r.leftWin ? 0.07 : 0.16;
+      if (r.y > maxY) {
+        r.y = minY;
+        r.x = r.leftWin ? 0.01 + Math.random() * 0.11 : 0.275 + Math.random() * 0.19;
+      }
+      const px = r.x * w;
+      const py = r.y * h;
+      atmoCtx.strokeStyle = `rgba(182, 206, 236, ${r.alpha.toFixed(3)})`;
+      atmoCtx.beginPath();
+      atmoCtx.moveTo(px, py);
+      atmoCtx.lineTo(px - 2, py + r.len);
+      atmoCtx.stroke();
+    }
+
+    // 2. Warm floating dust motes in lamp beam
+    const lampBoost = state.lampOn ? 1.55 : 0.72;
+    const t = ts * 0.001;
+    for (let i = 0; i < dustMotes.length; i++) {
+      const m = dustMotes[i];
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y < 0.36 || m.x < 0.44 || m.x > 0.72) {
+        m.x = 0.5 + Math.random() * 0.18;
+        m.y = 0.64 + Math.random() * 0.06;
+      }
+      const alpha = (0.14 + 0.18 * Math.sin(t * 1.4 + m.phase)) * lampBoost;
+      atmoCtx.fillStyle = `rgba(255, 224, 152, ${Math.min(0.65, Math.max(0, alpha)).toFixed(3)})`;
+      atmoCtx.beginPath();
+      atmoCtx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+      atmoCtx.fill();
+    }
+
+    requestAnimationFrame(renderAtmosphere);
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Clue Tracking, HUD & Toast Feedback
+     ------------------------------------------------------------------------ */
+
+  function markObjectInspected(objId) {
+    state.inspectedObjects.add(objId);
+    const btn = dom.hotspots.find((el) => el.dataset.object === objId);
+    if (btn) btn.classList.add('is-inspected');
+  }
+
+  function registerClue(clueNumber, objectId) {
+    const isNew = !state.discoveredClues.has(clueNumber);
+    state.discoveredClues.add(clueNumber);
+
+    const dot = dom.clueDots.find((d) => Number(d.dataset.clue) === clueNumber);
+    if (dot) dot.classList.add('is-found');
+
+    const hotspot = dom.hotspots.find((el) => el.dataset.object === objectId);
+    if (hotspot) hotspot.classList.add('is-clue-found');
+
+    const dockBtn = dom.dockButtons.find((b) => b.dataset.object === objectId);
+    if (dockBtn) dockBtn.classList.add('is-done');
+
+    if (isNew) {
+      SoundFX.clueFound();
+      const count = state.discoveredClues.size;
+      if (count < 4) {
+        showToast(`Spur ${CLUES[clueNumber].roman} entdeckt (${count}/4) – im Notizbuch gespeichert.`);
+      } else {
+        showToast('Alle 4 Spuren entdeckt! Kombiniere die Zeichen I–IV am Laptop.');
+        dom.bannerText.textContent =
+          'Alle vier Spuren wurden gefunden. Kombiniere sie in der richtigen Reihenfolge am Laptop.';
+      }
+    }
+  }
+
+  function showToast(msg) {
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('is-visible');
+    state.toastTimer = window.setTimeout(() => {
+      dom.toast.classList.remove('is-visible');
+    }, 3600);
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Modal System & Interactive Object Handlers
+     ------------------------------------------------------------------------ */
+
+  function openModal(name, htmlContent, onMount) {
+    state.activeModal = name;
+    dom.modalBody.innerHTML = htmlContent;
+    dom.modalBackdrop.classList.add('is-open');
+    dom.modalBackdrop.setAttribute('aria-hidden', 'false');
+    if (typeof onMount === 'function') onMount();
+  }
+
+  function closeModal() {
+    state.activeModal = null;
+    dom.modalBackdrop.classList.remove('is-open');
+    dom.modalBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  // --- Object 1: Alter Laptop (Password System) ---
+  function openLaptopModal() {
+    markObjectInspected('laptop');
+    SoundFX.click();
+
+    if (state.solved) {
+      openModal(
+        'laptop',
+        `
+        <span class="modal-kicker">Schreibtisch · Entsperrt</span>
+        <h2 id="modal-title" class="modal-title">Alter Laptop</h2>
+        <div class="laptop-bezel">
+          <div class="laptop-screen">
+            <div class="laptop-lock-icon is-unlocked">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+            </div>
+            <div class="laptop-user">Zugang gewährt</div>
+            <p class="laptop-sub">Passwort „MOND“ akzeptiert</p>
+            <div class="laptop-unlocked-msg">
+              Die geheime Nachricht wurde entschlüsselt. Der Weg zum nächsten Kapitel ist geöffnet.
+            </div>
+            <button id="btn-open-complete" class="action-btn action-btn-gold" type="button">
+              <span>Weiter zum Abschluss</span>
+            </button>
+          </div>
+        </div>
+        `,
+        () => {
+          const btn = document.getElementById('btn-open-complete');
+          if (btn) {
+            btn.addEventListener('click', () => {
+              closeModal();
+              showCompleteOverlay();
+            });
+          }
+        }
+      );
+      return;
+    }
+
+    openModal(
+      'laptop',
+      `
+      <span class="modal-kicker">Schreibtisch · Gesperrt</span>
+      <h2 id="modal-title" class="modal-title">Alter Laptop</h2>
+      <div class="laptop-bezel">
+        <div class="laptop-screen">
+          <div id="laptop-lock-icon" class="laptop-lock-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div class="laptop-user">Archiv-Terminal</div>
+          <p class="laptop-sub">Vier Zeichen aus den Spuren dieses Raumes entsperren den Zugang.</p>
+          <form id="laptop-password-form" class="password-form" autocomplete="off" novalidate>
+            <div class="password-row">
+              <input
+                id="laptop-password-input"
+                class="password-input"
+                type="text"
+                maxlength="24"
+                placeholder="Passwort eingeben …"
+                aria-label="Passwort für den Laptop eingeben"
+                spellcheck="false"
+              >
+              <button class="action-btn action-btn-gold" type="submit">Entsperren</button>
+            </div>
+            <p id="laptop-password-error" class="password-error" role="alert" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+      `,
+      () => {
+        const form = document.getElementById('laptop-password-form');
+        const input = document.getElementById('laptop-password-input');
+        const err = document.getElementById('laptop-password-error');
+        const lockIcon = document.getElementById('laptop-lock-icon');
+
+        if (window.innerWidth > 720) {
+          window.setTimeout(() => input.focus(), 120);
+        }
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = input.value.trim().toLowerCase();
+
+          if (!val) {
+            SoundFX.error();
+            err.textContent = 'Bitte gib ein Passwort ein.';
+            shakeInput(input);
+            return;
+          }
+
+          if (val === LEVEL_CONFIG.expectedPassword) {
+            err.textContent = '';
+            state.solved = true;
+            dom.root.classList.add('is-solved');
+            SoundFX.unlock();
+
+            try {
+              window.localStorage.setItem('escapeRoom_level2_solved', 'true');
+            } catch (_) {
+              // Ignore storage errors
+            }
+
+            lockIcon.classList.add('is-unlocked');
+            lockIcon.innerHTML = `
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+            `;
+
+            form.innerHTML = `
+              <div class="laptop-unlocked-msg">
+                <strong>Zugang gewährt!</strong><br>
+                Das vergessene Passwort wurde entschlüsselt – der Laptop öffnet eine verborgene Nachricht.
+              </div>
+              <button id="btn-proceed-complete" class="action-btn action-btn-gold" type="button">
+                <span>Nachricht öffnen</span>
+              </button>
+            `;
+
+            dom.bannerText.textContent =
+              'Der Laptop ist entsperrt! Öffne die entschlüsselte Nachricht, um fortzufahren.';
+
+            const proceedBtn = document.getElementById('btn-proceed-complete');
+            proceedBtn.addEventListener('click', () => {
+              closeModal();
+              showCompleteOverlay();
+            });
+          } else {
+            SoundFX.error();
+            err.textContent = 'Zugriff verweigert – dieses Passwort stimmt nicht. Kombiniere die vier Spuren im Raum.';
+            shakeInput(input);
+            input.select();
+          }
+        });
+      }
+    );
+  }
+
+  function shakeInput(el) {
+    el.classList.remove('is-shake');
+    void el.offsetWidth;
+    el.classList.add('is-shake');
+  }
+
+  // --- Object 2: Geheimnisvoller Zettel auf dem Schreibtisch (Master Order + Clue IV under Lamp Light) ---
+  function openNoteModal() {
+    markObjectInspected('note');
+    SoundFX.click();
+
+    if (state.lampOn) {
+      registerClue(4, 'note');
+    }
+
+    const inkSection = state.lampOn
+      ? `
+        <div class="invisible-ink-box is-revealed">
+          <span class="modal-kicker" style="margin-bottom:6px;">Im warmen Licht der Lampe sichtbar geworden · Spur IV</span>
+          <p class="ink-riddle">${CLUES[4].riddle}</p>
+        </div>
+      `
+      : `
+        <div class="invisible-ink-box is-hidden-ink">
+          <p class="ink-hint">
+            Am unteren Rand des Papiers schimmern blasse, kaum lesbare Spuren unsichtbarer Tinte …<br>
+            <em>Vielleicht macht das warme Licht der Schreibtischlampe die verborgenen Worte sichtbar.</em>
+          </p>
+        </div>
+      `;
+
+    openModal(
+      'note',
+      `
+      <span class="modal-kicker">Schreibtisch · Handgeschriebener Zettel</span>
+      <h2 id="modal-title" class="modal-title">Geheimnisvolle Notiz</h2>
+      <div class="parchment-card">
+        <p class="parchment-lead">
+          „Vier Spuren hüten mein vergessenes Passwort. Jedes Rätsel verbirgt genau einen Buchstaben – füge sie in dieser Reihenfolge zusammen:“
+        </p>
+        <ul class="parchment-list">
+          <li><span class="roman-badge">I.</span><span>Zwischen den alten Büchern im Regal</span></li>
+          <li><span class="roman-badge">II.</span><span>Hinter dem Rahmen des Gemäldes an der Wand</span></li>
+          <li><span class="roman-badge">III.</span><span>Auf dem beschlagenen Regenfenster</span></li>
+          <li><span class="roman-badge">IV.</span><span>Direkt hier – sobald warmes Lampenlicht das Papier berührt</span></li>
+        </ul>
+        ${inkSection}
+      </div>
+      `
+    );
+  }
+
+  // --- Object 3: Schreibtischlampe (Toggles warm golden desk light & reveals hidden ink!) ---
+  function toggleDeskLamp() {
+    markObjectInspected('lamp');
+    state.lampOn = !state.lampOn;
+    dom.root.classList.toggle('lamp-active', state.lampOn);
+    SoundFX.lampSwitch(state.lampOn);
+
+    const lampHotspot = dom.hotspots.find((el) => el.dataset.object === 'lamp');
+    if (lampHotspot) lampHotspot.classList.toggle('is-clue-found', state.lampOn);
+
+    const lampDock = dom.dockButtons.find((b) => b.dataset.object === 'lamp');
+    if (lampDock) lampDock.classList.toggle('is-done', state.lampOn);
+
+    if (state.lampOn) {
+      showToast(
+        'Das warme Licht der Lampe strahlt nun hell auf den Zettel – schau ihn dir noch einmal genau an!'
+      );
+    } else {
+      showToast('Die Schreibtischlampe wurde wieder abgedimmt.');
+    }
+  }
+
+  // --- Object 4: Bücherregal (Interactive 5-Book Shelf -> Clue I) ---
+  function openBookshelfModal() {
+    markObjectInspected('bookshelf');
+    SoundFX.click();
+
+    const spinesHtml = SHELF_BOOKS.map(
+      (book, idx) => `
+        <button
+          type="button"
+          class="book-spine ${state.selectedBookIndex === idx ? 'is-selected' : ''}"
+          data-book="${idx}"
+          aria-label="Buch ${book.title} herausziehen"
+        >
+          <span class="spine-mark">${book.mark}</span>
+          <span class="spine-title">${book.title}</span>
+        </button>
+      `
+    ).join('');
+
+    const initialDetail =
+      state.selectedBookIndex !== null
+        ? renderBookDetail(SHELF_BOOKS[state.selectedBookIndex])
+        : '<p style="color: var(--text-muted);">Wähle eines der alten Bücher aus dem Regal aus, um es genauer zu untersuchen.</p>';
+
+    openModal(
+      'bookshelf',
+      `
+      <span class="modal-kicker">Rechte Wand · Altes Bücherregal</span>
+      <h2 id="modal-title" class="modal-title">Verborgenes zwischen alten Seiten</h2>
+      <p class="modal-intro">
+        Fünf abgegriffene Bände stehen besonders locker im Regal. Ziehe sie heraus, um nach einer Spur zu suchen.
+      </p>
+      <div class="shelf-row" id="shelf-row">${spinesHtml}</div>
+      <div class="book-detail-box" id="book-detail-box">${initialDetail}</div>
+      `,
+      () => {
+        const detailBox = document.getElementById('book-detail-box');
+        const buttons = Array.from(document.querySelectorAll('.book-spine'));
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.book);
+            state.selectedBookIndex = idx;
+            buttons.forEach((b) => b.classList.toggle('is-selected', b === btn));
+
+            const book = SHELF_BOOKS[idx];
+            detailBox.innerHTML = renderBookDetail(book);
+
+            if (book.isClue) {
+              registerClue(1, 'bookshelf');
+            } else {
+              SoundFX.click();
+            }
+          });
+        });
+      }
+    );
+  }
+
+  function renderBookDetail(book) {
+    if (book.isClue) {
+      return `
+        <span class="modal-kicker" style="margin-bottom:6px;">Lesezeichen entdeckt · Spur I</span>
+        <p class="riddle-quote">${book.text}</p>
+      `;
+    }
+    return `
+      <strong style="display:block; margin-bottom:4px; color: var(--gold-soft);">${book.title}</strong>
+      <p style="color: var(--text-muted);">${book.text}</p>
+    `;
+  }
+
+  // --- Object 5: Gemälde an der Wand (3D Flip Frame -> Clue II) ---
+  function openPaintingModal() {
+    markObjectInspected('painting');
+    SoundFX.click();
+
+    openModal(
+      'painting',
+      `
+      <span class="modal-kicker">Linke Wand · Ölgemälde</span>
+      <h2 id="modal-title" class="modal-title">Das Gemälde der Finsternis</h2>
+      <p class="modal-intro">
+        Ein dunkles Ölgemälde zeigt einen leuchtenden Ring am Nachthimmel. Der Rahmen hängt auffällig locker an seinem Haken …
+      </p>
+      <div class="painting-scene">
+        <div id="painting-card" class="painting-card ${state.paintingFlipped ? 'is-flipped' : ''}">
+          <div class="painting-face painting-front">
+            <div class="eclipse-art" aria-hidden="true"></div>
+            <span class="painting-plaque">II · ECLIPSE</span>
+          </div>
+          <div class="painting-face painting-back">
+            <div class="chalk-circle" aria-hidden="true"></div>
+            <span class="modal-kicker" style="margin-bottom:6px;">Rückseite des Rahmens · Spur II</span>
+            <p class="riddle-quote">${CLUES[2].riddle}</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions-center">
+        <button id="btn-flip-painting" class="action-btn action-btn-gold" type="button">
+          ${state.paintingFlipped ? 'Vorderseite ansehen' : 'Rahmen anheben & Rückseite ansehen'}
+        </button>
+      </div>
+      `,
+      () => {
+        const card = document.getElementById('painting-card');
+        const flipBtn = document.getElementById('btn-flip-painting');
+
+        flipBtn.addEventListener('click', () => {
+          state.paintingFlipped = !state.paintingFlipped;
+          card.classList.toggle('is-flipped', state.paintingFlipped);
+          flipBtn.textContent = state.paintingFlipped
+            ? 'Vorderseite ansehen'
+            : 'Rahmen anheben & Rückseite ansehen';
+
+          if (state.paintingFlipped) {
+            registerClue(2, 'painting');
+          } else {
+            SoundFX.click();
+          }
+        });
+      }
+    );
+  }
+
+  // --- Object 6: Regenfenster (Interactive Condensation Wipe -> Clue III) ---
+  function openWindowModal() {
+    markObjectInspected('window');
+    SoundFX.click();
+
+    openModal(
+      'window',
+      `
+      <span class="modal-kicker">Fensterfront · Nachtregen</span>
+      <h2 id="modal-title" class="modal-title">Das beschlagene Regenfenster</h2>
+      <p class="modal-intro">
+        Regentropfen laufen über die dunkle Scheibe. Im dichten Beschlag schimmert feine Schrift …
+      </p>
+      <div id="window-pane" class="window-pane ${state.windowWiped ? 'is-wiped' : ''}">
+        <div class="window-fog">
+          <p>Die Scheibe ist dicht beschlagen.</p>
+          <button id="btn-wipe-window" class="action-btn action-btn-gold" type="button">
+            Scheibe freiwischen
+          </button>
+        </div>
+        <div class="window-riddle-wrap">
+          <span class="modal-kicker" style="margin-bottom:6px;">In den Frost gezeichnet · Spur III</span>
+          <p class="riddle-quote">${CLUES[3].riddle}</p>
+        </div>
+      </div>
+      `,
+      () => {
+        const pane = document.getElementById('window-pane');
+        const wipeBtn = document.getElementById('btn-wipe-window');
+        if (wipeBtn) {
+          wipeBtn.addEventListener('click', () => {
+            state.windowWiped = true;
+            pane.classList.add('is-wiped');
+            registerClue(3, 'window');
+          });
+        }
+      }
+    );
+  }
+
+  // --- Object 7: Antiker Globus (Interactive Spin + Atmospheric Synthesis Hint) ---
+  function openGlobeModal() {
+    markObjectInspected('globe');
+    SoundFX.click();
+
+    openModal(
+      'globe',
+      `
+      <span class="modal-kicker">Bücherregal · Messing-Globus</span>
+      <h2 id="modal-title" class="modal-title">Antiker Himmelsglobus</h2>
+      <div id="globe-visual" class="globe-visual" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <path d="M5 7.5c4.5 1.8 9.5 1.8 14 0"></path>
+          <path d="M5 16.5c4.5-1.8 9.5-1.8 14 0"></path>
+        </svg>
+      </div>
+      <div class="book-detail-box" style="text-align:center; margin-bottom:16px;">
+        <p class="riddle-quote">
+          „Vier Zeichen aus den Schatten dieses Zimmers – richtig zusammengesetzt nennen sie den stillen Begleiter der Nacht.“
+        </p>
+      </div>
+      <div class="modal-actions-center">
+        <button id="btn-spin-globe" class="action-btn" type="button">Globus drehen</button>
+      </div>
+      `,
+      () => {
+        const globeEl = document.getElementById('globe-visual');
+        const spinBtn = document.getElementById('btn-spin-globe');
+        spinBtn.addEventListener('click', () => {
+          SoundFX.click();
+          globeEl.classList.remove('is-spinning');
+          void globeEl.offsetWidth;
+          globeEl.classList.add('is-spinning');
+        });
+      }
+    );
+  }
+
+  // --- Object 8: Alte Tasse auf dem Schreibtisch ---
+  function openMugModal() {
+    markObjectInspected('mug');
+    SoundFX.click();
+
+    openModal(
+      'mug',
+      `
+      <span class="modal-kicker">Schreibtisch · Keramiktasse</span>
+      <h2 id="modal-title" class="modal-title">Abgekühlter Tee</h2>
+      <div class="book-detail-box">
+        <p style="margin-bottom:10px;">
+          Du hebst die schwere Tasse leicht an. Auf dem Untersetzer darunter hat jemand hastig gekritzelt:
+        </p>
+        <p class="riddle-quote">
+          „Kein einzelner Hinweis verrät das ganze Wort – erst wenn du alle vier römischen Spuren I bis IV verbindest, öffnet sich der Laptop.“
+        </p>
+      </div>
+      `
+    );
+  }
+
+  // --- Object 9: Ledersessel & Bücherstapel links ---
+  function openArmchairModal() {
+    markObjectInspected('armchair');
+    SoundFX.click();
+
+    openModal(
+      'armchair',
+      `
+      <span class="modal-kicker">Leseecke · Alter Ledersessel</span>
+      <h2 id="modal-title" class="modal-title">Gefaltete Karte im Sessel</h2>
+      <div class="book-detail-box">
+        <p style="margin-bottom:10px;">
+          Zwischen dem abgenutzten Lederkissen und dem Bücherstapel steckt eine kleine Karte aus festem Papier:
+        </p>
+        <p class="riddle-quote">
+          „Wer den Steinbock am Nachthimmel erkannt hat, hat den ersten Schritt bereits gemeistert. Sieh dich nun genau in diesem Raum um – selbst das Licht auf dem Schreibtisch hat seinen Zweck.“
+        </p>
+      </div>
+      `
+    );
+  }
+
+  // --- Clue Journal Modal (Shows ONLY already discovered clues!) ---
+  function openJournalModal() {
+    SoundFX.click();
+
+    const entriesHtml = [1, 2, 3, 4]
+      .map((num) => {
+        const clue = CLUES[num];
+        const found = state.discoveredClues.has(num);
+        return `
+          <div class="journal-entry ${found ? 'is-discovered' : ''}">
+            <div class="journal-entry-head">
+              <span>Spur ${clue.roman} · ${found ? clue.source : 'Noch verborgen'}</span>
+              <span>${found ? 'Entdeckt' : '???'}</span>
+            </div>
+            ${
+              found
+                ? `<p class="journal-entry-text">${clue.riddle}</p>`
+                : `<p class="journal-entry-locked">Untersuche den Raum weiter, um diese Spur zu finden.</p>`
+            }
+          </div>
+        `;
+      })
+      .join('');
+
+    openModal(
+      'journal',
+      `
+      <span class="modal-kicker">Notizbuch · ${state.discoveredClues.size} von 4 Spuren</span>
+      <h2 id="modal-title" class="modal-title">Gesammelte Hinweise</h2>
+      <p class="modal-intro">
+        Jede der vier Spuren beschreibt genau einen Buchstaben. Kombiniere I → II → III → IV für das Passwort am Laptop.
+      </p>
+      <div class="journal-entries">${entriesHtml}</div>
+      `
+    );
+  }
+
+  function handleObjectInteraction(objectId) {
+    switch (objectId) {
+      case 'laptop':
+        openLaptopModal();
+        break;
+      case 'note':
+        openNoteModal();
+        break;
+      case 'lamp':
+        toggleDeskLamp();
+        break;
+      case 'bookshelf':
+        openBookshelfModal();
+        break;
+      case 'painting':
+        openPaintingModal();
+        break;
+      case 'window':
+        openWindowModal();
+        break;
+      case 'globe':
+        openGlobeModal();
+        break;
+      case 'mug':
+        openMugModal();
+        break;
+      case 'armchair':
+        openArmchairModal();
+        break;
+      default:
+        break;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Completion Overlay & Level 3 Integration Hook
+     ------------------------------------------------------------------------ */
+
+  function showCompleteOverlay() {
+    dom.completeOverlay.classList.add('is-visible');
+    dom.completeOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  let customNextLevelHandler = null;
+
+  function proceedToLevel3() {
+    if (typeof customNextLevelHandler === 'function') {
+      customNextLevelHandler();
+      return;
+    }
+
+    if (LEVEL_CONFIG.nextLevelUrl) {
+      window.location.href = LEVEL_CONFIG.nextLevelUrl;
+      return;
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('escaperoom:nextlevel', {
+        detail: { completedLevel: 2, password: 'MOND' },
+      })
+    );
+
+    dom.nextLevelStatus.textContent =
+      'Das Tor zu Rätsel 3 ist vorbereitet – sobald Kapitel III erstellt ist, geht dein Abenteuer hier direkt weiter.';
+  }
+
+  function resetLevel2() {
+    closeModal();
+    state.lampOn = false;
+    state.windowWiped = false;
+    state.paintingFlipped = false;
+    state.selectedBookIndex = null;
+    state.discoveredClues.clear();
+    state.inspectedObjects.clear();
+    state.solved = false;
+
+    dom.root.classList.remove('lamp-active', 'is-solved');
+    dom.completeOverlay.classList.remove('is-visible');
+    dom.completeOverlay.setAttribute('aria-hidden', 'true');
+    dom.nextLevelStatus.textContent = '';
+
+    dom.clueDots.forEach((d) => d.classList.remove('is-found'));
+    dom.hotspots.forEach((h) => h.classList.remove('is-inspected', 'is-clue-found'));
+    dom.dockButtons.forEach((b) => b.classList.remove('is-done'));
+
+    dom.bannerText.textContent =
+      'Der alte Laptop verlangt ein Passwort. Durchsuche den Raum nach verborgenen Spuren.';
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Event Listeners & Init
+     ------------------------------------------------------------------------ */
+
+  function bindEvents() {
+    window.addEventListener('resize', layoutRoomStage);
+
+    dom.hotspots.forEach((btn) => {
+      btn.addEventListener('click', () => handleObjectInteraction(btn.dataset.object));
+    });
+
+    dom.dockButtons.forEach((btn) => {
+      btn.addEventListener('click', () => handleObjectInteraction(btn.dataset.object));
+    });
+
+    dom.btnJournal.addEventListener('click', openJournalModal);
+
+    dom.btnSound.addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      dom.btnSound.setAttribute('aria-pressed', String(on));
+    });
+
+    dom.btnModalClose.addEventListener('click', closeModal);
+    dom.modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === dom.modalBackdrop) closeModal();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.activeModal) {
+        closeModal();
+      }
+    });
+
+    dom.btnNextLevel.addEventListener('click', proceedToLevel3);
+    dom.btnReplay.addEventListener('click', resetLevel2);
+  }
+
+  function init() {
+    initAtmosphereParticles();
+    layoutRoomStage();
+    bindEvents();
+    requestAnimationFrame(renderAtmosphere);
+  }
+
+  // Saubere API zur späteren Einbindung in eine Hauptwebsite oder für Level 3
+  window.EscapeRoomLevel2 = {
+    level: 2,
+    goToNextLevel: proceedToLevel3,
+    setNextLevelUrl(url) {
+      LEVEL_CONFIG.nextLevelUrl = url;
+    },
+    setNextLevelHandler(fn) {
+      customNextLevelHandler = fn;
+    },
+    restart: resetLevel2,
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
