@@ -12,7 +12,7 @@
 
   const LEVEL_CONFIG = {
     expectedPassword: 'mond',
-    nextLevelUrl: '', // Später z. B. '../level3/index.html' eintragen
+    nextLevelUrl: '../level3/index.html',
   };
 
   /**

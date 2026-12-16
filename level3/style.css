@@ -1,0 +1,942 @@
+/* ==========================================================================
+   Rätsel 3: The Legend of the Hidden Melody
+   Ancient Stone Temple, Glowing Ocarina, Animated Stone Doors & Pitch HUD
+   ========================================================================== */
+
+:root {
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --bg-temple: #080e16;
+  --glass-bg: rgba(9, 17, 28, 0.78);
+  --glass-border: rgba(148, 212, 240, 0.25);
+  --glass-border-strong: rgba(176, 232, 255, 0.54);
+
+  --text-light: #eef7ff;
+  --text-muted: rgba(210, 230, 246, 0.76);
+  --ocarina-cyan: #7ce6ff;
+  --ocarina-blue: #4ba8ff;
+  --temple-gold: #f5d88d;
+  --success-emerald: #8ff2c6;
+  --error-rose: #ff9cb2;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-temple);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ==========================================================================
+   Fullscreen 16:9 Temple Stage
+   ========================================================================== */
+
+.level3-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #122132 0%, #070c13 100%);
+}
+
+.temple-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.temple-stage {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  /* Shift scene slightly up so the arched door AND the blue Ocarina on the altar
+     stay completely visible above the sleek bottom melody console! */
+  transform: translateY(-7.5%);
+}
+
+.temple-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.temple-bg {
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Animated Double Stone Door Portal (Aligned directly onto the arched door!)
+   Archway span in temple-altar.jpg: x ≈ 42.4%..57.6%, y ≈ 23.8%..63.4%
+   ========================================================================== */
+
+.door-portal-wrap {
+  display: none;
+}
+
+.door-arch-mask {
+  position: absolute;
+  left: 42.35%;
+  top: 23.8%;
+  width: 15.3%;
+  height: 39.4%;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.level3-root.is-solved .door-arch-mask {
+  opacity: 1;
+}
+
+.door-portal-inside {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 75% 88% at 50% 52%,
+    #fffdf0 0%,
+    #b6f2ff 28%,
+    #4ba8ff 62%,
+    #0f2442 100%
+  );
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.level3-root.is-solved .door-portal-inside {
+  opacity: 1;
+}
+
+.portal-rays {
+  position: absolute;
+  inset: -45%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 246, 200, 0.34) 0deg 6deg,
+    rgba(255, 246, 200, 0) 6deg 20deg
+  );
+  animation: rotateSlow 28s linear infinite;
+}
+
+.portal-core {
+  position: absolute;
+  inset: 16% 18% 8%;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(circle, rgba(255, 255, 242, 0.96) 0%, rgba(164, 236, 255, 0.45) 60%, rgba(75, 168, 255, 0) 100%);
+  filter: blur(8px);
+}
+
+/* Exact textured stone door halves mapped from assets/temple-altar.jpg */
+.door-wing {
+  position: absolute;
+  top: 0;
+  width: 50.2%;
+  height: 100%;
+  background-image: url('assets/temple-altar.jpg');
+  background-repeat: no-repeat;
+  /* Scale background to match full 16:9 stage relative to 15.3% x 39.4% mask */
+  background-size: 1307.2% 253.8%;
+  transition: transform 3.2s cubic-bezier(0.32, 0.04, 0.24, 1), filter 1.2s ease;
+  will-change: transform;
+}
+
+.door-wing-left {
+  left: 0;
+  background-position: 45.86% 39.27%;
+  box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.55);
+}
+
+.door-wing-right {
+  right: 0;
+  background-position: 54.14% 39.27%;
+  box-shadow: inset 2px 0 6px rgba(0, 0, 0, 0.55);
+}
+
+.door-seam-glow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  bottom: 0;
+  width: 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(160, 236, 255, 0) 0%, rgba(214, 248, 255, 0.95) 45%, rgba(255, 232, 166, 0.9) 100%);
+  box-shadow: 0 0 18px 6px rgba(124, 230, 255, 0.78);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.level3-root.is-solved .door-seam-glow {
+  opacity: 1;
+}
+
+.level3-root.door-opening .door-wing-left {
+  transform: translateX(-92%);
+  filter: brightness(0.75);
+}
+
+.level3-root.door-opening .door-wing-right {
+  transform: translateX(92%);
+  filter: brightness(0.75);
+}
+
+.level3-root.door-opening .door-seam-glow {
+  opacity: 0;
+}
+
+/* Gentle temple rumble during door opening */
+.level3-root.is-rumbling .temple-stage {
+  animation: templeRumble 0.16s linear 14;
+}
+
+@keyframes templeRumble {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5px, 1px); }
+  50% { transform: translate(1.5px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Ocarina Aura, Altar Runes & Flickering Braziers
+   ========================================================================== */
+
+.brazier-glow {
+  pointer-events: none;
+  z-index: 4;
+  mix-blend-mode: screen;
+  animation: torchFlicker 2.6s ease-in-out infinite;
+}
+
+.brazier-left {
+  background: radial-gradient(circle at 9.2% 55%, rgba(255, 166, 72, 0.34) 0%, rgba(255, 120, 42, 0) 14%);
+}
+
+.brazier-right {
+  background: radial-gradient(circle at 90.8% 55%, rgba(255, 166, 72, 0.34) 0%, rgba(255, 120, 42, 0) 14%);
+  animation-delay: 1.1s;
+}
+
+.ocarina-aura {
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.25;
+  background: radial-gradient(
+    ellipse 11% 14% at 50% 66.2%,
+    rgba(124, 230, 255, 0.85) 0%,
+    rgba(75, 168, 255, 0.42) 45%,
+    rgba(75, 168, 255, 0) 76%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.35s ease, transform 0.4s ease;
+}
+
+.level3-root.is-playing .ocarina-aura,
+.level3-root.is-listening .ocarina-aura {
+  opacity: 0.72;
+  animation: auraPulse 1.6s ease-in-out infinite;
+}
+
+.level3-root.is-solved .ocarina-aura {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse 16% 20% at 50% 66.2%,
+    rgba(255, 248, 206, 0.96) 0%,
+    rgba(124, 230, 255, 0.76) 40%,
+    rgba(75, 168, 255, 0) 78%
+  );
+}
+
+.altar-runes-glow {
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.2;
+  background: radial-gradient(
+    ellipse 9% 7% at 50% 80.5%,
+    rgba(124, 242, 232, 0.92) 0%,
+    rgba(72, 188, 224, 0.35) 55%,
+    rgba(0, 0, 0, 0) 85%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.6s ease;
+}
+
+.level3-root.is-playing .altar-runes-glow {
+  opacity: 0.68;
+}
+
+.level3-root.is-solved .altar-runes-glow {
+  opacity: 1;
+  animation: auraPulse 2s ease-in-out infinite;
+}
+
+.ocarina-hotspot {
+  position: absolute;
+  left: 50%;
+  top: 66.5%;
+  width: 11%;
+  height: 11%;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 7;
+  outline: none;
+}
+
+.ocarina-hotspot:focus-visible {
+  box-shadow: 0 0 0 2px rgba(124, 230, 255, 0.8);
+}
+
+.temple-canvas {
+  pointer-events: none;
+  z-index: 6;
+}
+
+@keyframes torchFlicker {
+  0%, 100% { opacity: 0.72; }
+  38% { opacity: 1; }
+  70% { opacity: 0.82; }
+}
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Vignette & Top Narrative Hint
+   ========================================================================== */
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 45%,
+    rgba(0, 0, 0, 0) 50%,
+    rgba(4, 8, 14, 0.56) 100%
+  );
+}
+
+.temple-hint {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  width: min(92vw, 760px);
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  transition: opacity 0.6s ease, transform 0.6s var(--ease-smooth);
+}
+
+.level3-root.victory-shown .temple-hint {
+  opacity: 0;
+  transform: translate(-50%, -14px);
+  pointer-events: none;
+}
+
+.hint-kicker {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--temple-gold);
+  margin-bottom: 3px;
+}
+
+.hint-text {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-style: italic;
+  line-height: 1.38;
+  color: #f3f9ff;
+}
+
+/* ==========================================================================
+   Bottom Ocarina Melody & Pitch Detection Console
+   ========================================================================== */
+
+.melody-console {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  width: min(95vw, 780px);
+  padding: 10px 16px 10px;
+  border-radius: 20px;
+  background: rgba(8, 15, 26, 0.8);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(216, 242, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+}
+
+.level3-root.victory-shown .melody-console {
+  opacity: 0;
+  transform: translate(-50%, 28px);
+  pointer-events: none;
+}
+
+/* 6-Note Symbol Staff split into Abschnitt 1 & Abschnitt 2 */
+.melody-staff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.phrase-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.phrase-group.is-phrase-ok {
+  background: rgba(114, 236, 186, 0.08);
+  border-color: rgba(143, 242, 198, 0.32);
+}
+
+.phrase-group.is-phrase-error {
+  background: rgba(255, 134, 162, 0.1);
+  border-color: rgba(255, 156, 178, 0.42);
+}
+
+.phrase-label {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.phrase-divider {
+  width: 1px;
+  height: 52px;
+  background: linear-gradient(180deg, rgba(148, 212, 240, 0), rgba(148, 212, 240, 0.35), rgba(148, 212, 240, 0));
+}
+
+.note-slots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.note-slot {
+  width: 58px;
+  padding: 5px 4px 4px;
+  border-radius: 12px;
+  background: rgba(16, 28, 46, 0.72);
+  border: 1px solid rgba(154, 210, 242, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition: transform 0.24s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.note-symbol {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe69a, #d19b32);
+  color: #1c1306;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(235, 186, 78, 0.35);
+}
+
+.note-name {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.note-detected {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(190, 222, 245, 0.56);
+  min-height: 1.1em;
+}
+
+/* Playback highlight */
+.note-slot.is-demo-active {
+  transform: translateY(-5px) scale(1.06);
+  border-color: var(--ocarina-cyan);
+  background: rgba(42, 92, 146, 0.62);
+  box-shadow: 0 0 20px rgba(124, 230, 255, 0.55);
+}
+
+/* Active target slot while listening */
+.note-slot.is-current-target {
+  border-color: rgba(245, 216, 141, 0.78);
+  box-shadow: 0 0 14px rgba(245, 216, 141, 0.3);
+}
+
+/* Captured / Verified states */
+.note-slot.is-captured {
+  border-color: rgba(124, 230, 255, 0.65);
+  background: rgba(24, 56, 88, 0.62);
+}
+
+.note-slot.is-captured .note-detected {
+  color: var(--ocarina-cyan);
+}
+
+.note-slot.is-match {
+  border-color: rgba(143, 242, 198, 0.82);
+  background: rgba(24, 72, 62, 0.58);
+  box-shadow: 0 0 16px rgba(143, 242, 198, 0.32);
+}
+
+.note-slot.is-match .note-detected {
+  color: var(--success-emerald);
+}
+
+.note-slot.is-mismatch {
+  border-color: rgba(255, 156, 178, 0.82);
+  background: rgba(84, 26, 44, 0.56);
+  animation: slotShake 0.38s ease;
+}
+
+.note-slot.is-mismatch .note-detected {
+  color: var(--error-rose);
+}
+
+@keyframes slotShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  65% { transform: translateX(4px); }
+}
+
+/* Progress & Live Pitch Strip */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.progress-block {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 212, 240, 0.14);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ocarina-blue), var(--ocarina-cyan), var(--temple-gold));
+  box-shadow: 0 0 10px rgba(124, 230, 255, 0.65);
+  transition: width 0.32s var(--ease-smooth);
+}
+
+.live-pitch-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(12, 22, 38, 0.78);
+  border: 1px solid rgba(148, 212, 240, 0.22);
+  min-width: 176px;
+}
+
+.mic-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(180, 200, 220, 0.35);
+  flex-shrink: 0;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.level3-root.is-listening .mic-dot {
+  background: #6bf2b8;
+  box-shadow: 0 0 10px #6bf2b8;
+  animation: micPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.pitch-readout {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+}
+
+.live-note {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.live-hz {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.clarity-meter {
+  width: 44px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.clarity-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ocarina-cyan), var(--success-emerald));
+  transition: width 0.08s linear;
+}
+
+.melody-feedback {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text-light);
+  min-height: 1.35em;
+}
+
+.melody-feedback.is-error {
+  color: var(--error-rose);
+}
+
+.melody-feedback.is-success {
+  color: var(--success-emerald);
+}
+
+/* Action Buttons */
+.console-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.temple-btn {
+  appearance: none;
+  border: 1px solid var(--glass-border);
+  background: rgba(18, 32, 52, 0.82);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+}
+
+.temple-btn:hover:not(:disabled) {
+  background: rgba(28, 48, 76, 0.94);
+  border-color: var(--glass-border-strong);
+  transform: translateY(-1px);
+}
+
+.temple-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.temple-btn-primary {
+  background: linear-gradient(135deg, rgba(42, 108, 174, 0.84), rgba(32, 134, 176, 0.84));
+  border-color: rgba(148, 224, 255, 0.54);
+}
+
+.temple-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 22px rgba(90, 198, 245, 0.32);
+}
+
+.temple-btn-gold {
+  background: linear-gradient(135deg, #e5be69, #be8a36);
+  border-color: rgba(255, 240, 192, 0.78);
+  color: #181106;
+}
+
+.temple-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f3cd7a, #cf9a42);
+  box-shadow: 0 8px 24px rgba(235, 190, 96, 0.36);
+}
+
+.temple-btn-gold.is-mic-active {
+  background: linear-gradient(135deg, #3ac48e, #248f74);
+  border-color: rgba(168, 250, 214, 0.75);
+  color: #061b14;
+}
+
+.temple-btn-subtle {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-muted);
+}
+
+.temple-btn-lg {
+  padding: 12px 26px;
+  font-size: 0.96rem;
+}
+
+.btn-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Victory Overlay (Shown after Stone Doors Slide Open)
+   ========================================================================== */
+
+.victory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(16, 36, 58, 0.56), rgba(5, 10, 18, 0.86));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s var(--ease-smooth);
+}
+
+.level3-root.victory-shown .victory-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.victory-card {
+  width: min(92vw, 520px);
+  padding: 32px 28px 28px;
+  border-radius: 28px;
+  background: linear-gradient(168deg, rgba(13, 26, 42, 0.92), rgba(7, 14, 24, 0.96));
+  border: 1px solid rgba(154, 224, 252, 0.32);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.85s var(--ease-smooth);
+}
+
+.level3-root.victory-shown .victory-card {
+  transform: translateY(0) scale(1);
+}
+
+.victory-emblem {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 0 18px rgba(124, 230, 255, 0.45));
+}
+
+.victory-kicker {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ocarina-cyan);
+  margin-bottom: 8px;
+}
+
+.victory-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.36rem, 2.8vw, 1.78rem);
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.victory-quote {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-style: italic;
+  color: var(--temple-gold);
+  margin-bottom: 12px;
+}
+
+.victory-copy {
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.victory-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.victory-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.next-level-status {
+  margin-top: 12px;
+  min-height: 1.2em;
+  font-size: 0.86rem;
+  color: var(--ocarina-cyan);
+}
+
+/* ==========================================================================
+   Responsive Design (Tablet & Smartphone)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .temple-hint {
+    top: max(10px, env(safe-area-inset-top));
+    padding: 8px 14px;
+    border-radius: 16px;
+  }
+
+  .melody-console {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 10px 10px 11px;
+    border-radius: 18px;
+    gap: 8px;
+  }
+
+  .melody-staff {
+    gap: 6px;
+  }
+
+  .phrase-group {
+    padding: 4px 5px;
+  }
+
+  .phrase-divider {
+    height: 40px;
+  }
+
+  .note-slots {
+    gap: 5px;
+  }
+
+  .note-slot {
+    width: 46px;
+    padding: 5px 2px 4px;
+    border-radius: 10px;
+  }
+
+  .note-symbol {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+
+  .note-name,
+  .note-detected {
+    font-size: 0.64rem;
+  }
+
+  .status-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .live-pitch-box {
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .temple-btn {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+}
