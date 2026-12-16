@@ -338,7 +338,7 @@ body {
 }
 
 /* ==========================================================================
-   Vignette & Top Narrative Hint
+   Vignette, Top-Left Skip Seal Medallion & Top Narrative Hint
    ========================================================================== */
 
 .vignette {
@@ -353,40 +353,53 @@ body {
   );
 }
 
-/* Top-Left Skip Seal Button */
+/* Sculpted Temple Skip Seal Button (Top-Left) */
 .skip-seal-btn {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
   z-index: 26;
   appearance: none;
-  border: 1px solid rgba(148, 212, 240, 0.28);
-  background: rgba(9, 17, 28, 0.72);
+  border: 1px solid rgba(235, 202, 134, 0.34);
+  background: linear-gradient(180deg, rgba(20, 32, 48, 0.84) 0%, rgba(9, 16, 26, 0.92) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: var(--text-muted);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 8px 14px;
-  border-radius: 999px;
+  color: rgba(236, 224, 198, 0.88);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 15px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
-  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.18s ease, opacity 0.4s ease;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 232, 178, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.2s var(--ease-smooth), box-shadow 0.24s ease, opacity 0.4s ease;
 }
 
 .skip-seal-btn:hover:not(:disabled) {
-  background: rgba(24, 44, 70, 0.88);
-  border-color: var(--glass-border-strong);
-  color: #ffffff;
+  background: linear-gradient(180deg, rgba(34, 52, 74, 0.92) 0%, rgba(16, 27, 42, 0.96) 100%);
+  border-color: rgba(246, 218, 152, 0.68);
+  color: #fff6de;
   transform: translateY(-1px);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.52),
+    0 0 16px rgba(245, 216, 141, 0.2),
+    inset 0 1px 0 rgba(255, 240, 196, 0.34);
+}
+
+.skip-seal-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .skip-seal-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
@@ -396,23 +409,41 @@ body {
   pointer-events: none;
 }
 
+/* Carved Temple Hint Plaque */
 .temple-hint {
   position: fixed;
-  top: max(10px, env(safe-area-inset-top));
+  top: max(12px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 22;
-  width: min(92vw, 760px);
-  padding: 7px 20px;
-  border-radius: 999px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  width: min(90vw, 720px);
+  padding: 9px 26px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(15, 25, 39, 0.84) 0%, rgba(8, 14, 24, 0.9) 100%);
+  border: 1px solid rgba(235, 202, 134, 0.3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 232, 178, 0.2),
+    inset 0 0 24px rgba(102, 196, 238, 0.06);
   text-align: center;
   transition: opacity 0.6s ease, transform 0.6s var(--ease-smooth);
 }
+
+.temple-hint::before,
+.temple-hint::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  color: rgba(245, 216, 141, 0.58);
+  pointer-events: none;
+}
+
+.temple-hint::before { left: 10px; }
+.temple-hint::after { right: 10px; }
 
 .level3-root.victory-shown .temple-hint {
   opacity: 0;
@@ -423,44 +454,50 @@ body {
 .hint-kicker {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--temple-gold);
   margin-bottom: 3px;
+  text-shadow: 0 0 12px rgba(245, 216, 141, 0.35);
 }
 
 .hint-text {
   font-family: var(--font-serif);
-  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
   font-style: italic;
-  line-height: 1.38;
-  color: #f3f9ff;
+  line-height: 1.36;
+  color: #f4f9ff;
 }
 
 /* ==========================================================================
-   Bottom Ocarina Melody & Pitch Detection Console
+   Bottom Ocarina Runestone Tablet & Pitch Console
    ========================================================================== */
 
 .melody-console {
   position: fixed;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: max(12px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 24;
-  width: min(95vw, 780px);
-  padding: 10px 16px 10px;
-  border-radius: 20px;
-  background: rgba(8, 15, 26, 0.8);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  width: min(95vw, 790px);
+  padding: 12px 18px 13px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(86, 178, 224, 0.14), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, rgba(13, 23, 37, 0.88) 0%, rgba(6, 11, 20, 0.94) 100%);
+  border: 1px solid rgba(235, 202, 134, 0.34);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 18px 50px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(216, 242, 255, 0.12);
+    0 22px 60px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(74, 166, 226, 0.12),
+    inset 0 1px 0 rgba(255, 234, 182, 0.24),
+    inset 0 0 0 4px rgba(10, 18, 30, 0.45),
+    inset 0 0 0 5px rgba(235, 202, 134, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
   transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
 }
 
@@ -470,229 +507,314 @@ body {
   pointer-events: none;
 }
 
-/* 3-Seal Progression Header (Leicht -> Mittel -> Mittel) */
+/* 3-Seal Progression Header (Carved Crystal Medallions) */
 .seal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(148, 212, 240, 0.14);
+  padding: 0 4px 8px;
+  border-bottom: 1px solid rgba(235, 202, 134, 0.18);
 }
 
 .seal-steps {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .seal-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 8px;
   font-family: var(--font-display);
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: rgba(206, 224, 242, 0.5);
-  background: rgba(255, 255, 255, 0.03);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(206, 224, 242, 0.46);
+  background: rgba(12, 20, 32, 0.65);
   border: 1px solid rgba(148, 212, 240, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: all 0.35s var(--ease-smooth);
 }
 
+/* Faceted Diamond Crystal Gem */
 .seal-gem {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(164, 198, 228, 0.35);
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: rgba(154, 188, 218, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   transition: all 0.35s ease;
 }
 
 .seal-chip.is-active {
-  color: #ffffff;
-  border-color: rgba(124, 230, 255, 0.58);
-  background: rgba(42, 102, 154, 0.32);
+  color: #f4fbff;
+  border-color: rgba(124, 230, 255, 0.6);
+  background: linear-gradient(180deg, rgba(32, 84, 128, 0.48) 0%, rgba(16, 44, 74, 0.62) 100%);
+  box-shadow:
+    0 0 16px rgba(102, 212, 255, 0.2),
+    inset 0 1px 0 rgba(196, 242, 255, 0.32);
 }
 
 .seal-chip.is-active .seal-gem {
-  background: var(--ocarina-cyan);
-  box-shadow: 0 0 8px var(--ocarina-cyan);
+  background: linear-gradient(135deg, #d8fbff, #42b8ff);
+  border-color: #ffffff;
+  box-shadow: 0 0 10px var(--ocarina-cyan);
 }
 
 .seal-chip.is-done {
   color: var(--success-emerald);
   border-color: rgba(143, 242, 198, 0.52);
-  background: rgba(34, 96, 78, 0.32);
+  background: linear-gradient(180deg, rgba(24, 82, 68, 0.44) 0%, rgba(14, 48, 40, 0.58) 100%);
 }
 
 .seal-chip.is-done .seal-gem {
-  background: var(--success-emerald);
-  box-shadow: 0 0 8px var(--success-emerald);
+  background: linear-gradient(135deg, #e0fff0, #46d89c);
+  border-color: #ffffff;
+  box-shadow: 0 0 10px var(--success-emerald);
 }
 
 .melody-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .melody-title {
   font-family: var(--font-display);
-  font-size: 0.86rem;
-  letter-spacing: 0.05em;
-  color: var(--temple-gold);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fae09c;
+  text-shadow: 0 0 14px rgba(245, 216, 141, 0.32);
 }
 
 .difficulty-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 9px;
-  border-radius: 999px;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 6px;
 }
 
 .difficulty-badge.is-easy {
-  background: rgba(120, 236, 184, 0.16);
-  border: 1px solid rgba(143, 242, 198, 0.45);
+  background: linear-gradient(180deg, rgba(72, 206, 152, 0.22), rgba(32, 114, 82, 0.28));
+  border: 1px solid rgba(143, 242, 198, 0.48);
   color: var(--success-emerald);
 }
 
 .difficulty-badge.is-medium {
-  background: rgba(245, 216, 141, 0.16);
-  border: 1px solid rgba(245, 216, 141, 0.48);
-  color: var(--temple-gold);
+  background: linear-gradient(180deg, rgba(245, 206, 118, 0.22), rgba(164, 116, 38, 0.28));
+  border: 1px solid rgba(245, 216, 141, 0.52);
+  color: #fce29f;
 }
 
-/* Note Symbol Staff split into Abschnitte */
+/* Etched Golden Musical Staff (Ocarina of Time inspired!) */
 .melody-staff {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 18px;
+  padding: 8px 14px 6px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 15px,
+      rgba(235, 202, 134, 0.16) 15px,
+      rgba(235, 202, 134, 0.16) 16px
+    ),
+    linear-gradient(180deg, rgba(7, 13, 22, 0.62) 0%, rgba(12, 22, 36, 0.48) 100%);
+  border: 1px solid rgba(235, 202, 134, 0.16);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.52);
 }
 
 .phrase-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 4px 10px 6px;
+  border-radius: 10px;
   border: 1px solid transparent;
-  transition: background 0.35s ease, border-color 0.35s ease;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .phrase-group.is-phrase-ok {
-  background: rgba(114, 236, 186, 0.08);
-  border-color: rgba(143, 242, 198, 0.32);
+  background: rgba(88, 228, 174, 0.09);
+  border-color: rgba(143, 242, 198, 0.38);
+  box-shadow: inset 0 0 14px rgba(114, 236, 186, 0.12);
 }
 
 .phrase-group.is-phrase-error {
-  background: rgba(255, 134, 162, 0.1);
-  border-color: rgba(255, 156, 178, 0.42);
+  background: rgba(255, 118, 148, 0.11);
+  border-color: rgba(255, 156, 178, 0.46);
+  box-shadow: inset 0 0 14px rgba(255, 118, 148, 0.12);
 }
 
 .phrase-label {
   font-family: var(--font-display);
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(236, 214, 168, 0.72);
 }
 
 .phrase-divider {
   width: 1px;
-  height: 52px;
-  background: linear-gradient(180deg, rgba(148, 212, 240, 0), rgba(148, 212, 240, 0.35), rgba(148, 212, 240, 0));
+  height: 62px;
+  background: linear-gradient(180deg, rgba(235, 202, 134, 0), rgba(235, 202, 134, 0.48), rgba(235, 202, 134, 0));
 }
 
 .note-slots {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  min-height: 68px;
 }
 
 .note-slot {
+  position: relative;
   width: 58px;
-  padding: 5px 4px 4px;
-  border-radius: 12px;
-  background: rgba(16, 28, 46, 0.72);
-  border: 1px solid rgba(154, 210, 242, 0.24);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  transition: transform 0.24s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  gap: 5px;
+  transition: transform 0.28s var(--ease-smooth), filter 0.25s ease;
 }
 
+/* Musical Staff Pitch Elevation so melody contour is visually legible! */
+.note-slot[data-level="high"]     { transform: translateY(-9px); }
+.note-slot[data-level="mid-high"] { transform: translateY(-2px); }
+.note-slot[data-level="mid-low"]  { transform: translateY(5px); }
+.note-slot[data-level="low"]      { transform: translateY(10px); }
+
+/* Sculpted Golden Zelda C-Button Medallion */
 .note-symbol {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffe69a, #d19b32);
-  color: #1c1306;
-  font-size: 0.78rem;
-  font-weight: 700;
+  background:
+    radial-gradient(circle at 32% 26%, #fff8d6 0%, #f5cf6e 38%, #c98f24 78%, #8f5f0e 100%);
+  color: #241604;
+  font-size: 0.92rem;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 10px rgba(235, 186, 78, 0.35);
+  border: 2px solid rgba(255, 240, 186, 0.85);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.56),
+    0 0 14px rgba(242, 198, 92, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 5px rgba(102, 62, 6, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 246, 206, 0.6);
+  transition: transform 0.24s var(--ease-smooth), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+
+.note-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(10, 18, 30, 0.84);
+  border: 1px solid rgba(148, 212, 240, 0.22);
 }
 
 .note-name {
   font-family: var(--font-display);
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
+  font-size: 0.66rem;
+  color: rgba(232, 242, 252, 0.86);
+  letter-spacing: 0.04em;
 }
 
 .note-detected {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: rgba(190, 222, 245, 0.56);
-  min-height: 1.1em;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: rgba(164, 206, 236, 0.55);
+  min-width: 8px;
+  text-align: center;
 }
 
-/* Playback highlight */
-.note-slot.is-demo-active {
-  transform: translateY(-5px) scale(1.06);
+/* Playback Demo Active Glow */
+.note-slot.is-demo-active .note-symbol {
+  transform: scale(1.24);
+  border-color: #ffffff;
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #9ceeff 35%, #3ea4f2 78%, #1d62b0 100%);
+  color: #061b30;
+  box-shadow:
+    0 0 26px rgba(124, 230, 255, 0.92),
+    0 0 44px rgba(75, 168, 255, 0.55),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85);
+}
+
+.note-slot.is-demo-active .note-meta-pill {
   border-color: var(--ocarina-cyan);
-  background: rgba(42, 92, 146, 0.62);
-  box-shadow: 0 0 20px rgba(124, 230, 255, 0.55);
+  background: rgba(24, 62, 98, 0.9);
 }
 
-/* Active target slot while listening */
-.note-slot.is-current-target {
-  border-color: rgba(245, 216, 141, 0.78);
-  box-shadow: 0 0 14px rgba(245, 216, 141, 0.3);
+/* Active Target Slot While Mic Listening */
+.note-slot.is-current-target .note-symbol {
+  box-shadow:
+    0 0 0 4px rgba(245, 216, 141, 0.3),
+    0 0 22px rgba(245, 216, 141, 0.72),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  animation: targetOrbPulse 1.5s ease-in-out infinite;
 }
 
-/* Captured / Verified states */
-.note-slot.is-captured {
-  border-color: rgba(124, 230, 255, 0.65);
-  background: rgba(24, 56, 88, 0.62);
+@keyframes targetOrbPulse {
+  0%, 100% { transform: scale(1.02); }
+  50% { transform: scale(1.12); }
+}
+
+/* Captured / Verified States */
+.note-slot.is-captured .note-meta-pill {
+  border-color: rgba(124, 230, 255, 0.68);
+  background: rgba(18, 48, 76, 0.92);
 }
 
 .note-slot.is-captured .note-detected {
   color: var(--ocarina-cyan);
 }
 
-.note-slot.is-match {
-  border-color: rgba(143, 242, 198, 0.82);
-  background: rgba(24, 72, 62, 0.58);
-  box-shadow: 0 0 16px rgba(143, 242, 198, 0.32);
+.note-slot.is-match .note-symbol {
+  background: radial-gradient(circle at 32% 26%, #f0fff8 0%, #8ef2c4 40%, #2eb37d 82%, #196b4a 100%);
+  border-color: #e4fff2;
+  color: #06281a;
+  box-shadow:
+    0 0 22px rgba(143, 242, 198, 0.78),
+    inset 0 2px 3px rgba(255, 255, 255, 0.75);
+}
+
+.note-slot.is-match .note-meta-pill {
+  border-color: rgba(143, 242, 198, 0.75);
+  background: rgba(18, 62, 48, 0.92);
 }
 
 .note-slot.is-match .note-detected {
   color: var(--success-emerald);
 }
 
-.note-slot.is-mismatch {
-  border-color: rgba(255, 156, 178, 0.82);
-  background: rgba(84, 26, 44, 0.56);
+.note-slot.is-mismatch .note-symbol {
+  background: radial-gradient(circle at 32% 26%, #ffe6ec 0%, #ff9eb4 40%, #c94668 82%, #7a1f38 100%);
+  border-color: #ffd0dc;
+  color: #2c0712;
+  box-shadow: 0 0 18px rgba(255, 134, 162, 0.68);
   animation: slotShake 0.38s ease;
+}
+
+.note-slot.is-mismatch .note-meta-pill {
+  border-color: rgba(255, 156, 178, 0.78);
+  background: rgba(74, 22, 38, 0.92);
 }
 
 .note-slot.is-mismatch .note-detected {
@@ -705,7 +827,7 @@ body {
   65% { transform: translateX(4px); }
 }
 
-/* Progress & Live Pitch Strip */
+/* Mystical Energy Conduit Progress Bar & Crystal Resonance Readout */
 .status-strip {
   display: flex;
   align-items: center;
@@ -718,42 +840,48 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .progress-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(218, 232, 246, 0.8);
 }
 
 .progress-track {
   width: 100%;
-  height: 7px;
+  height: 8px;
   border-radius: 999px;
-  background: rgba(148, 212, 240, 0.14);
+  background: rgba(8, 16, 28, 0.85);
+  border: 1px solid rgba(235, 202, 134, 0.22);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
   overflow: hidden;
+  padding: 1px;
 }
 
 .progress-fill {
   width: 0%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--ocarina-blue), var(--ocarina-cyan), var(--temple-gold));
-  box-shadow: 0 0 10px rgba(124, 230, 255, 0.65);
-  transition: width 0.32s var(--ease-smooth);
+  background: linear-gradient(90deg, #3c98e8 0%, #7ce6ff 55%, #f7dc8d 100%);
+  box-shadow: 0 0 12px rgba(124, 230, 255, 0.75);
+  transition: width 0.34s var(--ease-smooth);
 }
 
 .live-pitch-box {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: rgba(12, 22, 38, 0.78);
-  border: 1px solid rgba(148, 212, 240, 0.22);
-  min-width: 176px;
+  gap: 10px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(16, 28, 44, 0.88), rgba(9, 16, 26, 0.94));
+  border: 1px solid rgba(235, 202, 134, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 184, 0.14);
+  min-width: 184px;
 }
 
 .mic-dot {
@@ -767,7 +895,7 @@ body {
 
 .level3-root.is-listening .mic-dot {
   background: #6bf2b8;
-  box-shadow: 0 0 10px #6bf2b8;
+  box-shadow: 0 0 12px #6bf2b8;
   animation: micPulse 1.2s ease-in-out infinite;
 }
 
@@ -779,26 +907,27 @@ body {
 .pitch-readout {
   display: flex;
   flex-direction: column;
-  min-width: 82px;
+  min-width: 84px;
 }
 
 .live-note {
   font-family: var(--font-display);
-  font-size: 0.92rem;
-  color: #ffffff;
+  font-size: 0.94rem;
+  color: #fff6dc;
   line-height: 1.1;
 }
 
 .live-hz {
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   color: var(--text-muted);
 }
 
 .clarity-meter {
-  width: 44px;
-  height: 6px;
+  width: 48px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(6, 12, 22, 0.9);
+  border: 1px solid rgba(148, 212, 240, 0.22);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -807,14 +936,17 @@ body {
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, var(--ocarina-cyan), var(--success-emerald));
+  box-shadow: 0 0 8px rgba(124, 230, 255, 0.65);
   transition: width 0.08s linear;
 }
 
 .melody-feedback {
-  font-size: 0.86rem;
-  line-height: 1.4;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.35;
   text-align: center;
-  color: var(--text-light);
+  color: #edf6ff;
   min-height: 1.35em;
 }
 
@@ -826,81 +958,151 @@ body {
   color: var(--success-emerald);
 }
 
-/* Action Buttons */
+/* ==========================================================================
+   Sculpted Fantasy Indie-Game Action Buttons
+   ========================================================================== */
+
 .console-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
+  padding-top: 2px;
 }
 
 .temple-btn {
+  position: relative;
+  overflow: hidden;
   appearance: none;
-  border: 1px solid var(--glass-border);
-  background: rgba(18, 32, 52, 0.82);
-  color: var(--text-light);
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 9px 16px;
-  border-radius: 999px;
+  border: 1px solid rgba(235, 202, 134, 0.34);
+  background: linear-gradient(180deg, rgba(26, 42, 64, 0.92) 0%, rgba(13, 23, 38, 0.96) 100%);
+  color: #eef6ff;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 240, 200, 0.22),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+  transition:
+    background 0.24s ease,
+    border-color 0.24s ease,
+    transform 0.2s var(--ease-smooth),
+    box-shadow 0.24s ease,
+    opacity 0.2s ease;
+}
+
+/* Subtle metallic light sheen sweeping across on hover */
+.temple-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  transform: skewX(-22deg);
+  transition: left 0.55s var(--ease-smooth);
+  pointer-events: none;
+}
+
+.temple-btn:hover:not(:disabled)::after {
+  left: 145%;
 }
 
 .temple-btn:hover:not(:disabled) {
-  background: rgba(28, 48, 76, 0.94);
-  border-color: var(--glass-border-strong);
-  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(38, 60, 88, 0.96) 0%, rgba(19, 34, 54, 0.98) 100%);
+  border-color: rgba(246, 220, 158, 0.72);
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.52),
+    0 0 16px rgba(148, 212, 240, 0.2),
+    inset 0 1px 0 rgba(255, 246, 214, 0.34);
+}
+
+.temple-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .temple-btn:disabled {
-  opacity: 0.36;
+  opacity: 0.34;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
+/* Royal Ocarina Sapphire Button ("Melodie anhören") */
 .temple-btn-primary {
-  background: linear-gradient(135deg, rgba(42, 108, 174, 0.84), rgba(32, 134, 176, 0.84));
-  border-color: rgba(148, 224, 255, 0.54);
+  background: linear-gradient(180deg, #2d7ec8 0%, #1b5698 52%, #143f75 100%);
+  border-color: rgba(154, 228, 255, 0.68);
+  color: #f4fbff;
+  box-shadow:
+    0 8px 22px rgba(18, 76, 138, 0.48),
+    inset 0 1px 1px rgba(212, 244, 255, 0.45),
+    inset 0 -2px 4px rgba(7, 26, 56, 0.6);
 }
 
 .temple-btn-primary:hover:not(:disabled) {
-  box-shadow: 0 6px 22px rgba(90, 198, 245, 0.32);
+  background: linear-gradient(180deg, #3c92df 0%, #2468b2 52%, #194d8c 100%);
+  border-color: #c2f0ff;
+  box-shadow:
+    0 10px 28px rgba(68, 178, 246, 0.42),
+    inset 0 1px 1px rgba(232, 250, 255, 0.58);
 }
 
+/* Burnished Temple Gold Button ("Mikrofon aktivieren" & "Weiter zu Rätsel 4") */
 .temple-btn-gold {
-  background: linear-gradient(135deg, #e5be69, #be8a36);
-  border-color: rgba(255, 240, 192, 0.78);
-  color: #181106;
+  background: linear-gradient(180deg, #f3d27c 0%, #d4a142 54%, #a87420 100%);
+  border-color: rgba(255, 244, 200, 0.85);
+  color: #1f1404;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 244, 198, 0.45);
+  box-shadow:
+    0 8px 24px rgba(186, 132, 38, 0.4),
+    inset 0 1px 1px rgba(255, 252, 232, 0.65),
+    inset 0 -2px 4px rgba(96, 58, 8, 0.55);
 }
 
 .temple-btn-gold:hover:not(:disabled) {
-  background: linear-gradient(135deg, #f3cd7a, #cf9a42);
-  box-shadow: 0 8px 24px rgba(235, 190, 96, 0.36);
+  background: linear-gradient(180deg, #fce092 0%, #e2b050 54%, #bc852a 100%);
+  border-color: #fff8de;
+  box-shadow:
+    0 12px 30px rgba(240, 192, 86, 0.48),
+    inset 0 1px 1px rgba(255, 255, 242, 0.8);
 }
 
+/* Active Listening Emerald Resonance State */
 .temple-btn-gold.is-mic-active {
-  background: linear-gradient(135deg, #3ac48e, #248f74);
-  border-color: rgba(168, 250, 214, 0.75);
-  color: #061b14;
+  background: linear-gradient(180deg, #6ae4ae 0%, #2eb57d 54%, #1d825b 100%);
+  border-color: rgba(212, 255, 234, 0.88);
+  color: #062116;
+  text-shadow: 0 1px 0 rgba(206, 255, 232, 0.45);
+  box-shadow:
+    0 8px 26px rgba(58, 212, 148, 0.44),
+    inset 0 1px 1px rgba(232, 255, 244, 0.65);
 }
 
 .temple-btn-subtle {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: var(--text-muted);
+  background: linear-gradient(180deg, rgba(20, 30, 44, 0.72), rgba(11, 18, 28, 0.86));
+  border-color: rgba(176, 204, 228, 0.24);
+  color: rgba(210, 228, 244, 0.8);
 }
 
 .temple-btn-lg {
-  padding: 12px 26px;
-  font-size: 0.96rem;
+  padding: 13px 28px;
+  font-size: 0.88rem;
+  border-radius: 12px;
 }
 
 .btn-svg {
@@ -910,7 +1112,7 @@ body {
 }
 
 /* ==========================================================================
-   Victory Overlay (Shown after Stone Doors Slide Open)
+   Victory Overlay (Matching Gilded Temple Runestone Card)
    ========================================================================== */
 
 .victory-overlay {
@@ -922,8 +1124,8 @@ body {
   justify-content: center;
   padding: 20px;
   background: radial-gradient(circle at 50% 42%, rgba(16, 36, 58, 0.56), rgba(5, 10, 18, 0.86));
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.85s var(--ease-smooth);
@@ -935,12 +1137,18 @@ body {
 }
 
 .victory-card {
-  width: min(92vw, 520px);
-  padding: 32px 28px 28px;
-  border-radius: 28px;
-  background: linear-gradient(168deg, rgba(13, 26, 42, 0.92), rgba(7, 14, 24, 0.96));
-  border: 1px solid rgba(154, 224, 252, 0.32);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+  width: min(92vw, 530px);
+  padding: 34px 30px 30px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(112, 212, 255, 0.16), rgba(0, 0, 0, 0) 72%),
+    linear-gradient(180deg, rgba(14, 26, 42, 0.94), rgba(7, 13, 24, 0.98));
+  border: 1px solid rgba(235, 202, 134, 0.42);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.74),
+    inset 0 1px 0 rgba(255, 238, 188, 0.28),
+    inset 0 0 0 5px rgba(8, 16, 28, 0.55),
+    inset 0 0 0 6px rgba(235, 202, 134, 0.14);
   text-align: center;
   transform: translateY(18px) scale(0.97);
   transition: transform 0.85s var(--ease-smooth);
@@ -959,10 +1167,11 @@ body {
 
 .victory-kicker {
   display: inline-block;
-  font-size: 0.76rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: var(--ocarina-cyan);
   margin-bottom: 8px;
 }
@@ -1020,64 +1229,75 @@ body {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
     padding: 6px 11px;
-    font-size: 0.72rem;
+    font-size: 0.66rem;
   }
 
   .temple-hint {
     top: max(46px, calc(env(safe-area-inset-top) + 40px));
-    padding: 7px 14px;
-    border-radius: 16px;
+    padding: 7px 16px;
+    border-radius: 12px;
+  }
+
+  .temple-hint::before,
+  .temple-hint::after {
+    display: none;
   }
 
   .melody-console {
     bottom: max(10px, env(safe-area-inset-bottom));
     padding: 9px 10px 10px;
-    border-radius: 18px;
-    gap: 6px;
+    border-radius: 16px;
+    gap: 7px;
   }
 
   .seal-header {
     flex-direction: column;
     gap: 5px;
-    padding-bottom: 5px;
+    padding-bottom: 6px;
   }
 
   .seal-chip {
     padding: 3px 8px;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
   }
 
   .melody-staff {
     gap: 6px;
+    padding: 6px 6px 5px;
   }
 
   .phrase-group {
-    padding: 4px 5px;
+    padding: 3px 4px 4px;
   }
 
   .phrase-divider {
-    height: 40px;
+    height: 44px;
   }
 
   .note-slots {
-    gap: 5px;
+    gap: 7px;
+    min-height: 58px;
   }
 
   .note-slot {
-    width: 46px;
-    padding: 5px 2px 4px;
-    border-radius: 10px;
+    width: 44px;
+    gap: 3px;
   }
 
+  .note-slot[data-level="high"]     { transform: translateY(-6px); }
+  .note-slot[data-level="mid-high"] { transform: translateY(-1px); }
+  .note-slot[data-level="mid-low"]  { transform: translateY(4px); }
+  .note-slot[data-level="low"]      { transform: translateY(7px); }
+
   .note-symbol {
-    width: 22px;
-    height: 22px;
-    font-size: 0.72rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.76rem;
   }
 
   .note-name,
   .note-detected {
-    font-size: 0.64rem;
+    font-size: 0.6rem;
   }
 
   .status-strip {
@@ -1093,6 +1313,6 @@ body {
 
   .temple-btn {
     padding: 8px 12px;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
   }
 }

@@ -673,16 +673,26 @@
     dom.melodyDifficulty.textContent = melody.difficulty;
     dom.melodyDifficulty.className = `difficulty-badge ${melody.difficultyClass}`;
 
-    // Build Phrase Groups & Note Slots dynamically (4 notes for Seal I, 6 for II & III)
+    // Build Phrase Groups & Note Slots dynamically with vertical staff elevation
+    const getPitchLevel = (midi) => {
+      if (midi >= 74) return 'high';
+      if (midi >= 71) return 'mid-high';
+      if (midi >= 69) return 'mid-low';
+      return 'low';
+    };
+
     const buildPhraseHtml = (phraseObj, phraseNum) => {
       const slots = phraseObj.indices
         .map((noteIdx) => {
           const n = melody.notes[noteIdx];
+          const level = getPitchLevel(n.midi);
           return `
-            <div class="note-slot" data-index="${noteIdx}">
+            <div class="note-slot" data-index="${noteIdx}" data-level="${level}">
               <span class="note-symbol" aria-hidden="true">${n.symbol}</span>
-              <span class="note-name">${n.noteDe}</span>
-              <span class="note-detected" id="detected-${noteIdx}">·</span>
+              <span class="note-meta-pill">
+                <span class="note-name">${n.noteDe}</span>
+                <span class="note-detected" id="detected-${noteIdx}">·</span>
+              </span>
             </div>
           `;
         })
