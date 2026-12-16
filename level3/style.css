@@ -1256,7 +1256,7 @@ body {
    stay 100% unobstructed even in split-screen PC browser windows!
    ========================================================================== */
 
-@media (max-width: 1060px) and (min-width: 581px) {
+@media (max-width: 1060px) and (min-width: 481px) {
   .skip-seal-btn {
     padding: 7px 11px;
     font-size: 0.65rem;
@@ -1284,8 +1284,8 @@ body {
   }
 
   .wing-panel {
-    width: clamp(196px, 25.5vw, 250px);
-    padding: 10px 10px 11px;
+    width: clamp(162px, 26vw, 250px);
+    padding: 10px 9px 11px;
     gap: 8px;
   }
 
@@ -1295,27 +1295,34 @@ body {
   }
 
   .note-slot {
-    width: 48px;
+    width: 44px;
   }
 
   .note-symbol {
-    width: 30px;
-    height: 30px;
-    font-size: 0.82rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
   }
 
   .temple-btn {
-    padding: 8px 8px;
-    font-size: 0.64rem;
-    letter-spacing: 0.04em;
+    padding: 8px 6px;
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
     gap: 5px;
+    white-space: normal;
+    text-align: center;
   }
 }
 
-/* Narrow fallback only below 580px */
-@media (max-width: 580px) {
+/* Narrow portrait fallback only below 480px: split top scene / bottom controls -> zero Ocarina overlap! */
+@media (max-width: 480px) {
+  .temple-viewport {
+    height: 54dvh;
+    bottom: auto;
+  }
+
   .temple-stage {
-    transform: translateY(-18%);
+    transform: translateY(-6%);
   }
 
   .skip-seal-btn {

@@ -546,10 +546,11 @@
   let lastCanvasTs = 0;
 
   function layoutTempleStage() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const parent = dom.stage.parentElement;
+    const vw = parent ? parent.clientWidth : window.innerWidth;
+    const vh = parent ? parent.clientHeight : window.innerHeight;
     const ratio = 16 / 9;
-    const viewRatio = vw / vh;
+    const viewRatio = vw / Math.max(1, vh);
 
     let stageW;
     let stageH;
