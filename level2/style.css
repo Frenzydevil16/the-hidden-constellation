@@ -1109,7 +1109,7 @@ body {
 /* --- 5. Rainy Window Fog Wipe --- */
 .window-pane {
   position: relative;
-  min-height: 220px;
+  min-height: 240px;
   border-radius: 16px;
   overflow: hidden;
   border: 4px solid #2b2622;
@@ -1127,22 +1127,25 @@ body {
 .window-fog {
   position: absolute;
   inset: 0;
+  z-index: 4;
+  cursor: pointer;
   background:
-    radial-gradient(circle at 40% 40%, rgba(206, 220, 238, 0.54), rgba(138, 158, 184, 0.62));
+    radial-gradient(circle at 40% 40%, rgba(206, 220, 238, 0.64), rgba(138, 158, 184, 0.72));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   padding: 20px;
-  transition: opacity 0.85s var(--ease-smooth), backdrop-filter 0.85s ease;
+  transition: opacity 0.75s var(--ease-smooth), backdrop-filter 0.75s ease;
 }
 
 .window-pane.is-wiped .window-fog {
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
 }
 
 .window-fog p {
@@ -1152,13 +1155,17 @@ body {
 }
 
 .window-riddle-wrap {
+  position: relative;
+  z-index: 1;
   opacity: 0;
+  pointer-events: none;
   transform: scale(0.96);
-  transition: opacity 0.8s ease 0.2s, transform 0.8s var(--ease-smooth) 0.2s;
+  transition: opacity 0.75s ease 0.15s, transform 0.75s var(--ease-smooth) 0.15s;
 }
 
 .window-pane.is-wiped .window-riddle-wrap {
   opacity: 1;
+  pointer-events: auto;
   transform: scale(1);
 }
 

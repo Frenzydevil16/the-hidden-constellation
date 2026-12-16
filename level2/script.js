@@ -850,8 +850,8 @@
         Regentropfen laufen über die dunkle Scheibe. Im dichten Beschlag schimmert feine Schrift …
       </p>
       <div id="window-pane" class="window-pane ${state.windowWiped ? 'is-wiped' : ''}">
-        <div class="window-fog">
-          <p>Die Scheibe ist dicht beschlagen.</p>
+        <div id="window-fog" class="window-fog">
+          <p>Die Scheibe ist dicht beschlagen. Wische oder klicke, um den Beschlag zu entfernen.</p>
           <button id="btn-wipe-window" class="action-btn action-btn-gold" type="button">
             Scheibe freiwischen
           </button>
@@ -880,13 +880,38 @@
       `,
       () => {
         const pane = document.getElementById('window-pane');
+        const fog = document.getElementById('window-fog');
         const wipeBtn = document.getElementById('btn-wipe-window');
+
+        const doWipe = () => {
+          if (state.windowWiped) return;
+          state.windowWiped = true;
+          pane.classList.add('is-wiped');
+          registerClue(3, 'window');
+        };
+
         if (wipeBtn) {
-          wipeBtn.addEventListener('click', () => {
-            state.windowWiped = true;
-            pane.classList.add('is-wiped');
-            registerClue(3, 'window');
+          wipeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            doWipe();
           });
+        }
+        if (fog) {
+          fog.addEventListener('click', doWipe);
+          // Also support actual mouse/touch wipe gesture across the fogged glass!
+          let dragStart = null;
+          fog.addEventListener('pointerdown', (e) => {
+            dragStart = { x: e.clientX, y: e.clientY };
+          });
+          fog.addEventListener('pointermove', (e) => {
+            if (!dragStart) return;
+            const dist = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+            if (dist > 28) {
+              dragStart = null;
+              doWipe();
+            }
+          });
+          fog.addEventListener('pointerup', () => { dragStart = null; });
         }
       }
     );
