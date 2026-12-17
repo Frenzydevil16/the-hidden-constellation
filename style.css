@@ -70,6 +70,12 @@ body {
   overflow: hidden;
 }
 
+/* On wide/short browser windows (e.g. 1920x940 or ultrawide), keep the SKY pinned to the top
+   so upper stars like cap-1 are NEVER cropped off above the viewport! */
+.scene-viewport.is-wide-sky {
+  align-items: flex-start;
+}
+
 /* Sized dynamically by script.js to maintain an exact 16:9 coordinate space
    that fills desktop viewports edge-to-edge while preserving safe star bounds on mobile */
 .scene-world {
@@ -668,6 +674,17 @@ body {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
+/* In Night Phase, place the poetic hint gracefully over the dark meadow above the controls
+   so 100% of the starry night sky stays completely open and unobstructed! */
+.phase-night .hint-banner {
+  top: auto;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px));
+  background: rgba(8, 14, 34, 0.64);
+  border-color: rgba(188, 214, 255, 0.24);
+  width: min(90vw, 660px);
+  padding: 8px 22px;
+}
+
 .phase-solved .hint-banner,
 .phase-complete .hint-banner {
   opacity: 0;
@@ -692,15 +709,15 @@ body {
 /* Subtle Error / Info Feedback Toast */
 .feedback-toast {
   position: fixed;
-  bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
+  top: max(18px, env(safe-area-inset-top));
   left: 50%;
-  transform: translate(-50%, 10px);
+  transform: translate(-50%, -10px);
   z-index: 28;
   max-width: min(88vw, 520px);
   padding: 10px 20px;
   border-radius: 999px;
-  background: rgba(24, 16, 46, 0.82);
-  border: 1px solid rgba(255, 178, 198, 0.36);
+  background: rgba(24, 16, 46, 0.86);
+  border: 1px solid rgba(255, 178, 198, 0.42);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #ffe4eb;
@@ -708,7 +725,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.015em;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
@@ -1049,13 +1066,21 @@ body {
 
 @media (max-width: 720px) {
   .hint-banner {
-    top: max(14px, env(safe-area-inset-top));
-    width: calc(100vw - 76px);
+    top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    width: calc(100vw - 28px);
     left: 14px;
     transform: none;
-    padding: 9px 14px;
-    border-radius: 18px;
-    text-align: left;
+    padding: 8px 14px;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .phase-night .hint-banner {
+    top: auto;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+    left: 14px;
+    transform: none;
+    width: calc(100vw - 28px);
   }
 
   .phase-solved .hint-banner,

@@ -256,13 +256,15 @@
     let worldH;
 
     if (viewRatio >= targetRatio) {
-      // Wide desktop: fill width, crop slight vertical excess evenly
+      // Wide desktop / browser bar: fill width & pin sky to top so upper stars are never cropped!
       worldW = vw;
       worldH = vw / targetRatio;
+      dom.viewport.classList.add('is-wide-sky');
     } else if (viewRatio >= 0.85) {
       // Standard tablet / near-square: fill height (cover)
       worldH = vh;
       worldW = vh * targetRatio;
+      dom.viewport.classList.remove('is-wide-sky');
     } else {
       // Portrait phone: keep at least central 52% of width visible so all
       // Capricorn stars (x: 42.9%..57.8%) and plenty of distraction stars fit comfortably
@@ -274,6 +276,7 @@
         worldH = Math.max(worldH, vh * 0.86);
         worldW = worldH * targetRatio;
       }
+      dom.viewport.classList.remove('is-wide-sky');
     }
 
     dom.world.style.width = `${Math.round(worldW)}px`;
