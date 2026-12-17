@@ -1,0 +1,850 @@
+/* ==========================================================================
+   Final Level – The Mystery Computer
+   90s Retro CRT Phosphor Terminal overlaid seamlessly onto the looping video
+   ========================================================================== */
+
+:root {
+  --font-mono: 'Share Tech Mono', 'Courier New', Courier, monospace;
+  --font-crt: 'VT323', 'Share Tech Mono', monospace;
+
+  --phosphor: #46ff88;
+  --phosphor-bright: #a6ffc5;
+  --phosphor-dim: rgba(70, 255, 136, 0.56);
+  --phosphor-faint: rgba(70, 255, 136, 0.2);
+  --crt-bg: #041109;
+  --crt-warn: #ffd866;
+  --crt-err: #ff6b7d;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #030604;
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Top Minimal Retro Utility Bar
+   ========================================================================== */
+
+.level4-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0c1410 0%, #020403 100%);
+}
+
+.top-bar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.top-bar-right {
+  display: flex;
+  gap: 8px;
+}
+
+.level4-root.finale-active .top-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.retro-chip {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(70, 255, 136, 0.34);
+  background: rgba(4, 16, 9, 0.8);
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  border-radius: 5px;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(70, 255, 136, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.retro-chip:hover {
+  background: rgba(12, 36, 20, 0.92);
+  border-color: var(--phosphor);
+  box-shadow: 0 0 14px rgba(70, 255, 136, 0.3);
+}
+
+/* ==========================================================================
+   16:9 Looping Video Stage + Exact CRT Monitor Screen Mapping
+   ========================================================================== */
+
+.desk-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.desk-stage {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  transition: transform 0.65s var(--ease-smooth);
+  transform-origin: 50% 39.4%;
+}
+
+/* Zoomed-In Monitor Focus Mode (great for reading details, mini-games & mobile!) */
+.level4-root.is-zoomed .desk-stage {
+  transform: scale(1.78);
+}
+
+.computer-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Invisible clickable hotspot over the mechanical keyboard in the video */
+.keyboard-hotspot {
+  position: absolute;
+  left: 19%;
+  top: 76%;
+  width: 63%;
+  height: 20%;
+  background: transparent;
+  border: none;
+  cursor: text;
+  z-index: 6;
+}
+
+/* Exact CRT Monitor Glass Position inside mystery-computer.mp4 */
+.crt-screen {
+  position: absolute;
+  left: 29.45%;
+  top: 14.15%;
+  width: 41.15%;
+  height: 50.65%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #072212 0%, #031109 68%, #010804 100%);
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.92),
+    inset 0 0 12px rgba(70, 255, 136, 0.14),
+    0 0 18px rgba(70, 255, 136, 0.12);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  cursor: text;
+}
+
+/* Authentic CRT Scanlines, Subtle Flicker & Glass Reflection */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 2px,
+    rgba(0, 0, 0, 0.24) 4px
+  );
+}
+
+.crt-flicker {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+  background: rgba(70, 255, 136, 0.03);
+  animation: crtFlicker 0.16s infinite alternate;
+}
+
+.crt-glass-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 27;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.01) 28%,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+@keyframes crtFlicker {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.72; }
+  100% { opacity: 0.52; }
+}
+
+.crt-screen.is-glitching {
+  animation: screenGlitch 0.14s steps(2) 10;
+}
+
+.crt-screen.is-finale-flicker {
+  animation: screenGlitch 0.1s steps(2) 16;
+}
+
+@keyframes screenGlitch {
+  0% { filter: brightness(1.4) contrast(1.4) hue-rotate(0deg); transform: translate(0, 0); }
+  25% { filter: brightness(0.7) contrast(1.8) hue-rotate(15deg); transform: translate(-2px, 1px); }
+  50% { filter: brightness(1.6) contrast(1.2) hue-rotate(-15deg); transform: translate(2px, -1px); }
+  75% { filter: brightness(0.85) contrast(1.5); transform: translate(-1px, 0); }
+  100% { filter: brightness(1) contrast(1); transform: translate(0, 0); }
+}
+
+/* ==========================================================================
+   Inside CRT OS Layout (History Sidebar + Main Archive Terminal)
+   ========================================================================== */
+
+.crt-os {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 27% 73%;
+  padding: 2.2% 2.4%;
+  gap: 2.2%;
+  text-shadow: 0 0 6px rgba(70, 255, 136, 0.55);
+}
+
+.crt-sidebar {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(70, 255, 136, 0.28);
+  padding-right: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(0.5rem, 0.78vw, 0.74rem);
+  color: var(--phosphor-bright);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(70, 255, 136, 0.26);
+  margin-bottom: 5px;
+}
+
+.found-counter {
+  padding: 1px 4px;
+  border: 1px solid rgba(70, 255, 136, 0.45);
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.history-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(70, 255, 136, 0.35) transparent;
+}
+
+.history-empty {
+  font-size: clamp(0.46rem, 0.72vw, 0.68rem);
+  color: var(--phosphor-dim);
+}
+
+.history-item {
+  font-size: clamp(0.48rem, 0.74vw, 0.7rem);
+  color: var(--phosphor);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 3px;
+  border-radius: 3px;
+  transition: background 0.15s ease;
+}
+
+.history-item:hover {
+  background: rgba(70, 255, 136, 0.18);
+  color: #ffffff;
+}
+
+.sidebar-footer {
+  padding-top: 4px;
+  border-top: 1px solid rgba(70, 255, 136, 0.22);
+  font-size: clamp(0.46rem, 0.68vw, 0.64rem);
+  color: var(--phosphor-dim);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--phosphor);
+  box-shadow: 0 0 6px var(--phosphor);
+  animation: ledPulse 2s ease-in-out infinite;
+}
+
+@keyframes ledPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Main Terminal Right Pane */
+.crt-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.crt-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(0.5rem, 0.78vw, 0.74rem);
+  color: var(--phosphor-bright);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(70, 255, 136, 0.28);
+  margin-bottom: 6px;
+}
+
+.terminal-output {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: clamp(0.56rem, 0.9vw, 0.84rem);
+  line-height: 1.38;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(70, 255, 136, 0.4) transparent;
+}
+
+.term-dim { color: var(--phosphor-dim); }
+.term-glow { color: var(--phosphor-bright); }
+.term-warn { color: var(--crt-warn); text-shadow: 0 0 6px rgba(255, 216, 102, 0.5); }
+.term-err { color: var(--crt-err); text-shadow: 0 0 6px rgba(255, 107, 125, 0.5); }
+
+/* Result Card inside the CRT */
+.result-card {
+  border: 1px solid rgba(70, 255, 136, 0.36);
+  background: rgba(6, 26, 14, 0.72);
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: cardAppear 0.25s var(--ease-smooth);
+}
+
+.result-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84em;
+  color: var(--phosphor-dim);
+  border-bottom: 1px dashed rgba(70, 255, 136, 0.24);
+  padding-bottom: 3px;
+}
+
+.result-msg {
+  font-size: 1.06em;
+  color: var(--phosphor-bright);
+}
+
+.result-img-wrap {
+  position: relative;
+  border: 1px solid rgba(70, 255, 136, 0.45);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #020a05;
+}
+
+.result-img {
+  display: block;
+  width: 100%;
+  max-height: clamp(86px, 16vh, 175px);
+  object-fit: cover;
+}
+
+.level4-root.is-zoomed .result-img {
+  max-height: 185px;
+}
+
+.result-subtext {
+  font-size: 0.9em;
+  color: var(--phosphor-dim);
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Search Input Prompt */
+.query-form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(70, 255, 136, 0.3);
+}
+
+.prompt-prefix {
+  font-size: clamp(0.52rem, 0.84vw, 0.78rem);
+  color: var(--phosphor-bright);
+  white-space: nowrap;
+}
+
+.input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.query-input {
+  width: 100%;
+  background: rgba(2, 14, 7, 0.72);
+  border: 1px solid rgba(70, 255, 136, 0.38);
+  border-radius: 4px;
+  padding: 3px 16px 3px 6px;
+  color: #b8ffd2;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 0.92vw, 0.86rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  outline: none;
+  caret-color: var(--phosphor);
+}
+
+.query-input::placeholder {
+  color: rgba(70, 255, 136, 0.34);
+  text-transform: none;
+}
+
+.query-input:focus {
+  border-color: var(--phosphor);
+  box-shadow: 0 0 8px rgba(70, 255, 136, 0.32);
+}
+
+.blink-cursor {
+  position: absolute;
+  right: 5px;
+  font-size: clamp(0.58rem, 0.9vw, 0.82rem);
+  color: var(--phosphor);
+  pointer-events: none;
+  animation: cursorBlink 0.9s steps(1) infinite;
+}
+
+.blink-cursor.is-frozen {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.crt-submit-btn {
+  appearance: none;
+  border: 1px solid var(--phosphor);
+  background: rgba(70, 255, 136, 0.16);
+  color: var(--phosphor-bright);
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 0.78vw, 0.74rem);
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.crt-submit-btn:hover {
+  background: var(--phosphor);
+  color: #021208;
+}
+
+/* ==========================================================================
+   Special Interactive Animations & Mini-Widgets inside CRT
+   ========================================================================== */
+
+/* 1. Coffee Loading Bar */
+.retro-progress {
+  width: 100%;
+  height: 10px;
+  border: 1px solid var(--phosphor);
+  padding: 1px;
+  border-radius: 2px;
+}
+
+.retro-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(90deg, var(--phosphor) 0 6px, transparent 6px 8px);
+  animation: coffeeFill 2.8s steps(14) forwards;
+}
+
+@keyframes coffeeFill {
+  from { width: 6%; }
+  to { width: 100%; }
+}
+
+/* 2. Matryoshka Interactive Nesting Doll */
+.matryoshka-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.doll-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 64px;
+}
+
+.doll-svg {
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-smooth);
+  filter: drop-shadow(0 0 6px rgba(70, 255, 136, 0.4));
+}
+
+.doll-svg:hover {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.doll-svg.is-popped {
+  animation: dollPop 0.42s var(--ease-smooth);
+}
+
+@keyframes dollPop {
+  0% { transform: scale(0.2) translateY(14px); opacity: 0; }
+  70% { transform: scale(1.12) translateY(-3px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* 3. Flying UFO Animation (ALIEN) */
+.ufo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ufo-flyer {
+  position: absolute;
+  top: 22%;
+  left: -24%;
+  width: 72px;
+  filter: drop-shadow(0 0 10px #46ff88);
+  animation: ufoFlyAcross 3.6s ease-in-out forwards;
+}
+
+@keyframes ufoFlyAcross {
+  0% { left: -24%; top: 26%; transform: rotate(-6deg); }
+  35% { left: 32%; top: 14%; transform: rotate(4deg) scale(1.1); }
+  65% { left: 62%; top: 28%; transform: rotate(-5deg); }
+  100% { left: 112%; top: 16%; transform: rotate(8deg); }
+}
+
+/* 4. Zelda Retro Ocarina Float */
+.zelda-anim {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocarina-retro-svg {
+  width: 58px;
+  filter: drop-shadow(0 0 10px rgba(102, 232, 255, 0.75));
+  animation: floatGentle 2.2s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* 5. Spinning Banana */
+.banana-spin {
+  display: inline-block;
+  font-size: 1.8rem;
+  animation: bananaWobble 1.4s ease-in-out infinite;
+}
+
+@keyframes bananaWobble {
+  0%, 100% { transform: rotate(-14deg) scale(1); }
+  50% { transform: rotate(16deg) scale(1.14); }
+}
+
+/* 6. Chaos Shifting Windows */
+.chaos-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+}
+
+.chaos-win {
+  position: absolute;
+  width: 44%;
+  padding: 5px 7px;
+  border: 1px solid var(--crt-err);
+  background: rgba(24, 4, 10, 0.92);
+  color: #ff9eaa;
+  font-size: clamp(0.48rem, 0.72vw, 0.66rem);
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(255, 80, 110, 0.45);
+  pointer-events: auto;
+  animation: chaosJitter 0.35s steps(2) infinite;
+}
+
+@keyframes chaosJitter {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(4px, -3px); }
+  66% { transform: translate(-4px, 3px); }
+  100% { transform: translate(2px, 2px); }
+}
+
+/* 7. Montag Temporary Blackout */
+.montag-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.montag-overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.montag-text {
+  font-size: clamp(0.9rem, 1.5vw, 1.35rem);
+  color: var(--phosphor);
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.montag-overlay.show-text .montag-text {
+  opacity: 1;
+}
+
+/* 8. Retro Playable Snake & Matrix Canvas */
+.mini-canvas {
+  display: block;
+  width: 100%;
+  height: 118px;
+  background: #020b05;
+  border: 1px solid rgba(70, 255, 136, 0.45);
+  border-radius: 4px;
+}
+
+.snake-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mini-btn {
+  appearance: none;
+  border: 1px solid rgba(70, 255, 136, 0.52);
+  background: rgba(70, 255, 136, 0.12);
+  color: var(--phosphor-bright);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background: var(--phosphor);
+  color: #021208;
+}
+
+/* 9. Music Equalizer Bars */
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 28px;
+}
+
+.eq-bar {
+  width: 7px;
+  background: var(--phosphor);
+  box-shadow: 0 0 8px var(--phosphor);
+  animation: eqBounce 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes eqBounce {
+  from { height: 5px; }
+  to { height: 26px; }
+}
+
+/* ==========================================================================
+   Grand Finale Inside CRT & Fullscreen Blackout ("Dreh dich um.")
+   ========================================================================== */
+
+.crt-finale-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 23;
+  background: radial-gradient(ellipse at 50% 45%, #04190c 0%, #010804 100%);
+  padding: 10% 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.crt-finale-screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.finale-terminal-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: clamp(0.72rem, 1.25vw, 1.12rem);
+  line-height: 1.55;
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 10px rgba(70, 255, 136, 0.75);
+}
+
+.blackout-finale {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.blackout-finale.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.crt-shutdown-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: #d8ffe6;
+  box-shadow: 0 0 24px #46ff88;
+  opacity: 0;
+}
+
+.blackout-finale.is-shutting-down .crt-shutdown-line {
+  animation: crtPowerOff 0.55s ease-out forwards;
+}
+
+@keyframes crtPowerOff {
+  0% { opacity: 1; transform: scaleX(1) scaleY(18); }
+  55% { opacity: 1; transform: scaleX(1) scaleY(1); }
+  100% { opacity: 0; transform: scaleX(0.02) scaleY(0.5); }
+}
+
+.final-reveal-text {
+  font-family: var(--font-mono);
+  font-size: clamp(1.9rem, 5vw, 3.6rem);
+  letter-spacing: 0.14em;
+  color: #e6fff0;
+  text-shadow: 0 0 26px rgba(70, 255, 136, 0.55);
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 2.2s ease, transform 2.2s var(--ease-smooth);
+}
+
+.blackout-finale.show-reveal .final-reveal-text {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ==========================================================================
+   Responsive Design (Smartphone Portrait Support)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .level4-root:not(.is-zoomed) .desk-stage {
+    /* On small portrait phones, gently focus in on the CRT monitor & keyboard */
+    transform: scale(1.15);
+  }
+
+  .crt-os {
+    grid-template-columns: 1fr;
+  }
+
+  .crt-sidebar {
+    display: none;
+  }
+}

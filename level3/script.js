@@ -22,7 +22,7 @@
       lullaby: '',
       saria: '',
     },
-    nextLevelUrl: '', // Später z. B. '../level4/index.html' eintragen
+    nextLevelUrl: '../level4/index.html',
 
     // Real-World Whistling & Pitch Detection Parameters (responsive yet pitch-strict!)
     minFreqHz: 150,

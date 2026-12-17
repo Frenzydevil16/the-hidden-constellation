@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#030805">
+  <meta name="description" content="The Mystery Computer – Finales Level des interaktiven Escape-Room-Spiels.">
+  <title>The Mystery Computer – Final Level</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <main id="level4-root" class="level4-root" aria-label="Final Level: The Mystery Computer">
+
+    <!-- Top Subtle Utility Controls (Zoom Monitor / Retro Sound / Back) -->
+    <div class="top-bar">
+      <a class="retro-chip" href="../level3/index.html" title="Zurück zu Rätsel 3">
+        <span>◀ KAPITEL III</span>
+      </a>
+      <div class="top-bar-right">
+        <button id="btn-zoom" class="retro-chip" type="button" aria-pressed="false" title="Monitor vergrößern / Tischansicht">
+          <span id="btn-zoom-label">⛶ MONITOR ZOOM</span>
+        </button>
+        <button id="btn-audio" class="retro-chip" type="button" aria-pressed="true" title="Retro-Soundeffekte umschalten">
+          <span id="btn-audio-label">♪ AUDIO: AN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Aspect-Locked 16:9 Animated Desk & CRT Monitor Stage -->
+    <div id="desk-viewport" class="desk-viewport">
+      <div id="desk-stage" class="desk-stage">
+
+        <!-- Layer 1: User's Real Looping 90s CRT Computer Video (seamless living animation!) -->
+        <video
+          id="computer-video"
+          class="computer-video"
+          src="assets/mystery-computer.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+
+        <!-- Clickable Keyboard Hotzone on the Video -> focuses terminal input naturally! -->
+        <button
+          id="keyboard-hotspot"
+          class="keyboard-hotspot"
+          type="button"
+          aria-label="Auf die alte Tastatur klicken, um einen Suchbegriff einzugeben"
+          title="Klicke auf die Tastatur oder den Monitor zum Tippen"
+        ></button>
+
+        <!-- Layer 2: Interactive 90s CRT Phosphor Terminal mapped directly onto the monitor glass! -->
+        <section id="crt-screen" class="crt-screen" aria-label="Geheimnisvoller Retro-Computer Bildschirm">
+          <!-- CRT Optical Effects -->
+          <div class="crt-scanlines" aria-hidden="true"></div>
+          <div class="crt-flicker" aria-hidden="true"></div>
+          <div class="crt-glass-glare" aria-hidden="true"></div>
+
+          <!-- Flying UFO Layer (for ALIEN) -->
+          <div id="ufo-stage" class="ufo-stage" aria-hidden="true"></div>
+
+          <!-- Chaos Shifting Pop-ups Layer (for CHAOS) -->
+          <div id="chaos-layer" class="chaos-layer" aria-hidden="true"></div>
+
+          <!-- Montag Temporary Blackout Layer (for MONTAG) -->
+          <div id="montag-overlay" class="montag-overlay" aria-hidden="true">
+            <p class="montag-text">Bitte nicht.</p>
+          </div>
+
+          <!-- Main Terminal UI Grid -->
+          <div id="crt-os" class="crt-os">
+
+            <!-- Left Retro History Sidebar (matching video aesthetic!) -->
+            <aside class="crt-sidebar" aria-label="Suchverlauf">
+              <div class="sidebar-header">
+                <span>HISTORY_LOG:</span>
+                <span id="found-counter" class="found-counter">00</span>
+              </div>
+              <ul id="history-list" class="history-list">
+                <li class="history-empty">&gt; AWAITING_INPUT</li>
+              </ul>
+              <div class="sidebar-footer">
+                <span class="status-led" aria-hidden="true"></span>
+                <span>SYS: ONLINE</span>
+              </div>
+            </aside>
+
+            <!-- Right Interactive Archive Search Terminal -->
+            <div class="crt-main">
+              <header class="crt-topbar">
+                <span>ARC-OS v9.14 // ARCHIVE SEARCH</span>
+                <span id="crt-clock" class="crt-clock">00:00:00</span>
+              </header>
+
+              <!-- Scrollable Output / Result Viewport -->
+              <div id="terminal-output" class="terminal-output" aria-live="polite">
+                <div class="boot-block">
+                  <p class="term-dim">INITIALIZING MAGNETIC ARCHIVE ... OK</p>
+                  <p class="term-glow">SYSTEM STATUS: ONLINE [ANOMALY_DETECTED]</p>
+                  <p class="term-line">Willkommen im geheimen Archiv. Gib ein beliebiges Wort ein und drücke ENTER.</p>
+                </div>
+              </div>
+
+              <!-- Active Command Search Prompt -->
+              <form id="query-form" class="query-form" autocomplete="off" novalidate>
+                <label for="query-input" class="prompt-prefix">&gt; ENTER QUERY:</label>
+                <div class="input-wrap">
+                  <input
+                    id="query-input"
+                    class="query-input"
+                    type="text"
+                    maxlength="40"
+                    placeholder="Wort eingeben ..."
+                    aria-label="Suchbegriff in den Retro-Computer eingeben"
+                    spellcheck="false"
+                    autocapitalize="off"
+                  >
+                  <span id="blink-cursor" class="blink-cursor" aria-hidden="true">█</span>
+                </div>
+                <button id="btn-run-query" class="crt-submit-btn" type="submit">RUN</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- In-Screen Finale Typewriter Layer -->
+          <div id="crt-finale-screen" class="crt-finale-screen" aria-hidden="true">
+            <div id="finale-terminal-lines" class="finale-terminal-lines"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Fullscreen Pitch-Black Final Reveal ("Dreh dich um.") -->
+    <section id="blackout-finale" class="blackout-finale" aria-hidden="true" aria-live="assertive">
+      <div class="crt-shutdown-line" aria-hidden="true"></div>
+      <p id="final-reveal-text" class="final-reveal-text">Dreh dich um.</p>
+    </section>
+
+  </main>
+
+  <script src="script.js?v=1"></script>
+</body>
+</html>
