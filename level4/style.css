@@ -55,7 +55,7 @@ body {
   top: max(10px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
-  z-index: 30;
+  z-index: 75;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,14 +64,25 @@ body {
   transition: opacity 0.6s ease;
 }
 
+.top-bar-left,
 .top-bar-right {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.level4-root.finale-active .top-bar {
+/* Keep top-left restart controls quietly usable even on the black "Dreh dich um." finale screen! */
+.level4-root.finale-active .top-bar-right {
   opacity: 0;
   pointer-events: none;
+}
+
+.level4-root.finale-active .top-bar-left .retro-chip {
+  opacity: 0.32;
+}
+
+.level4-root.finale-active .top-bar-left .retro-chip:hover {
+  opacity: 1;
 }
 
 .retro-chip {

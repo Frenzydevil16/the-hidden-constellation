@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main id="game-root" class="game-root phase-day" aria-label="The Hidden Constellation – Escape Room Rätsel">
@@ -116,6 +116,16 @@
 
     <!-- Subtle atmospheric vignette -->
     <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Top-Left Room Controls (Restart / Skip Room) -->
+    <div class="top-left-nav">
+      <button id="btn-top-restart" class="nav-pill" type="button" title="Komplett neu starten">
+        <span>↻ Neu starten</span>
+      </button>
+      <a id="btn-top-skip" class="nav-pill" href="level2/index.html" title="Direkt zu Rätsel 2 springen">
+        <span>Raum überspringen ⏭</span>
+      </a>
+    </div>
 
     <!-- Minimalist Top Controls (Sound Toggle only) -->
     <div class="top-utility">
@@ -252,6 +262,6 @@
 
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

@@ -9,16 +9,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main id="level4-root" class="level4-root" aria-label="Final Level: The Mystery Computer">
 
-    <!-- Top Subtle Utility Controls (Zoom Monitor / Retro Sound / Back) -->
+    <!-- Top Subtle Utility Controls (Always accessible top-left Restart/Reset + Monitor Zoom / Audio) -->
     <div class="top-bar">
-      <a class="retro-chip" href="../level3/index.html" title="Zurück zu Rätsel 3">
-        <span>◀ KAPITEL III</span>
-      </a>
+      <div class="top-bar-left">
+        <button id="btn-restart-room" class="retro-chip" type="button" title="Computer & Finale zurücksetzen">
+          <span>↻ RAUM NEU STARTEN</span>
+        </button>
+        <a id="btn-full-restart" class="retro-chip" href="../index.html" title="Gesamtes Escape-Room-Spiel ab Kapitel I neu starten">
+          <span>↺ KOMPLETT NEU STARTEN</span>
+        </a>
+      </div>
       <div class="top-bar-right">
         <button id="btn-zoom" class="retro-chip" type="button" aria-pressed="false" title="Monitor vergrößern / Tischansicht">
           <span id="btn-zoom-label">⛶ MONITOR ZOOM</span>
@@ -145,6 +150,6 @@
 
   </main>
 
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

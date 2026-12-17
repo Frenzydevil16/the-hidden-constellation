@@ -160,6 +160,8 @@
     crtFinaleScreen: document.getElementById('crt-finale-screen'),
     finaleLines: document.getElementById('finale-terminal-lines'),
     blackoutFinale: document.getElementById('blackout-finale'),
+    btnRestartRoom: document.getElementById('btn-restart-room'),
+    btnFullRestart: document.getElementById('btn-full-restart'),
     btnZoom: document.getElementById('btn-zoom'),
     btnZoomLabel: document.getElementById('btn-zoom-label'),
     btnAudio: document.getElementById('btn-audio'),
@@ -1250,12 +1252,21 @@
     dom.blackoutFinale.classList.add('show-reveal');
   }
 
-  function showAlreadyCompletedFinale() {
-    state.finaleTriggered = true;
-    dom.root.classList.add('finale-active');
-    dom.queryInput.disabled = true;
-    dom.blackoutFinale.classList.add('is-active', 'show-reveal');
-    dom.blackoutFinale.setAttribute('aria-hidden', 'false');
+  function restartComputerRoom() {
+    // Clear any saved finale lock and reload cleanly into fresh Mystery Computer
+    try {
+      window.localStorage.removeItem(FINALE_CONFIG.storageKey);
+    } catch (_) {}
+    window.location.href = 'index.html';
+  }
+
+  function clearAllSavedProgress() {
+    try {
+      window.localStorage.removeItem('escapeRoom_level1_solved');
+      window.localStorage.removeItem('escapeRoom_level2_solved');
+      window.localStorage.removeItem('escapeRoom_level3_solved');
+      window.localStorage.removeItem(FINALE_CONFIG.storageKey);
+    } catch (_) {}
   }
 
   function wait(ms) {
@@ -1291,6 +1302,14 @@
       executeQuery(dom.queryInput.value);
     });
 
+    // Top-left Room Restart & Full Game Restart controls
+    if (dom.btnRestartRoom) {
+      dom.btnRestartRoom.addEventListener('click', restartComputerRoom);
+    }
+    if (dom.btnFullRestart) {
+      dom.btnFullRestart.addEventListener('click', clearAllSavedProgress);
+    }
+
     // Zoom Monitor toggle
     dom.btnZoom.addEventListener('click', () => {
       const zoomed = dom.root.classList.toggle('is-zoomed');
@@ -1323,21 +1342,10 @@
     window.setInterval(updateClock, 1000);
     bindEvents();
 
-    // Optional reset parameter (?reset=1) purely for testing before gifting!
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('reset') === '1') {
-      try { window.localStorage.removeItem(FINALE_CONFIG.storageKey); } catch (_) {}
-    }
-
-    // Enforce one-time Finale rule
+    // Clear any old sticky finale lock so reloading never traps the user on "Dreh dich um."
     try {
-      if (window.localStorage.getItem(FINALE_CONFIG.storageKey) === 'true') {
-        showAlreadyCompletedFinale();
-        return;
-      }
-    } catch (_) {
-      // Ignore storage errors
-    }
+      window.localStorage.removeItem(FINALE_CONFIG.storageKey);
+    } catch (_) {}
 
     if (window.innerWidth > 720) {
       window.setTimeout(() => dom.queryInput.focus(), 250);

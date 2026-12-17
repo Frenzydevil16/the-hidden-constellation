@@ -351,12 +351,21 @@ body {
   );
 }
 
-/* Sculpted Temple Skip Seal Button (Top-Left) */
-.skip-seal-btn {
+/* Top-Left Controls Container (Neu starten / Siegel überspringen / Raum überspringen) */
+.top-left-controls {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
-  z-index: 26;
+  z-index: 45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+}
+
+/* Sculpted Temple Skip/Nav Button (Top-Left) */
+.skip-seal-btn {
   appearance: none;
   border: 1px solid rgba(235, 202, 134, 0.34);
   background: linear-gradient(180deg, rgba(20, 32, 48, 0.84) 0%, rgba(9, 16, 26, 0.92) 100%);
@@ -364,15 +373,16 @@ body {
   -webkit-backdrop-filter: blur(12px);
   color: rgba(236, 224, 198, 0.88);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 8px 15px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.48),
@@ -401,8 +411,8 @@ body {
   cursor: not-allowed;
 }
 
-.level3-root.is-solved .skip-seal-btn,
-.level3-root.victory-shown .skip-seal-btn {
+.level3-root.is-solved #btn-skip-seal,
+.level3-root.victory-shown #btn-skip-seal {
   opacity: 0;
   pointer-events: none;
 }

@@ -222,6 +222,7 @@
     completionOverlay: document.getElementById('completion-overlay'),
     btnNextLevel: document.getElementById('btn-next-level'),
     btnReplay: document.getElementById('btn-replay'),
+    btnTopRestart: document.getElementById('btn-top-restart'),
     nextLevelStatus: document.getElementById('next-level-status'),
   };
 
@@ -1067,6 +1068,17 @@
     dom.zodiacForm.addEventListener('submit', handleZodiacSubmit);
     dom.btnNextLevel.addEventListener('click', proceedToLevel2);
     dom.btnReplay.addEventListener('click', restartGame);
+    if (dom.btnTopRestart) {
+      dom.btnTopRestart.addEventListener('click', () => {
+        try {
+          window.localStorage.removeItem('escapeRoom_level1_solved');
+          window.localStorage.removeItem('escapeRoom_level2_solved');
+          window.localStorage.removeItem('escapeRoom_level3_solved');
+          window.localStorage.removeItem('escapeRoom_level4_finale_done');
+        } catch (_) {}
+        restartGame();
+      });
+    }
   }
 
   function init() {
