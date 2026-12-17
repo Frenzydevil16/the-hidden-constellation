@@ -133,6 +133,44 @@
         beep(110, 0.45, 0.04, 'sine', 0);
         beep(165, 0.6, 0.025, 'triangle', 0.12);
       },
+      popupOpen() {
+        beep(440, 0.05, 0.025, 'square', 0);
+        beep(660, 0.08, 0.028, 'square', 0.045);
+      },
+      jumpscareBurst() {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // Sudden loud startling comedic brass/synth shock + funny cat screech slide!
+        [155, 220, 311, 622, 880].forEach((f) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.42, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.62);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.085, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        });
+        // Short snappy white-noise burst for instant jump impact
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.22), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const nGain = ac.createGain();
+        nGain.gain.setValueAtTime(0.18, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        src.connect(nGain);
+        nGain.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.23);
+      },
     };
   })();
 
@@ -166,6 +204,14 @@
     btnZoomLabel: document.getElementById('btn-zoom-label'),
     btnAudio: document.getElementById('btn-audio'),
     btnAudioLabel: document.getElementById('btn-audio-label'),
+    imagePopupOverlay: document.getElementById('image-popup-overlay'),
+    popupTitle: document.getElementById('popup-title'),
+    popupImg: document.getElementById('popup-img'),
+    popupQuote: document.getElementById('popup-quote'),
+    popupSub: document.getElementById('popup-sub'),
+    btnPopupClose: document.getElementById('btn-popup-close'),
+    btnPopupOk: document.getElementById('btn-popup-ok'),
+    jumpscareOverlay: document.getElementById('jumpscare-overlay'),
   };
 
   const state = {
@@ -277,6 +323,43 @@
     return card;
   }
 
+  function openImagePopup({ title, imgSrc, imgAlt, quote, subtext }) {
+    dom.popupTitle.textContent = `[■] ARCHIVE_VIEWER // ${title}.IMG`;
+    dom.popupImg.src = imgSrc;
+    dom.popupImg.alt = imgAlt || title;
+    dom.popupQuote.textContent = quote;
+    dom.popupSub.textContent = subtext || '';
+    dom.imagePopupOverlay.classList.add('is-open');
+    dom.imagePopupOverlay.setAttribute('aria-hidden', 'false');
+    RetroAudio.popupOpen();
+  }
+
+  function closeImagePopup() {
+    if (!dom.imagePopupOverlay.classList.contains('is-open')) return;
+    dom.imagePopupOverlay.classList.remove('is-open');
+    dom.imagePopupOverlay.setAttribute('aria-hidden', 'true');
+    if (!state.finaleTriggered && window.innerWidth > 720) {
+      dom.queryInput.focus();
+    }
+  }
+
+  function renderImageEntry({ tag, title, imgSrc, imgAlt, quote, subtext }) {
+    const card = renderResultCard(
+      tag,
+      title,
+      `
+      <p class="result-msg">${quote}</p>
+      <p class="result-subtext">${subtext}</p>
+      <div>
+        <button type="button" class="mini-btn btn-reopen-popup">⛶ POP-UP ÖFFNEN</button>
+      </div>
+      `
+    );
+    const data = { title, imgSrc, imgAlt, quote, subtext };
+    card.querySelector('.btn-reopen-popup').addEventListener('click', () => openImagePopup(data));
+    openImagePopup(data);
+  }
+
   function normalizeQuery(raw) {
     return raw
       .trim()
@@ -311,18 +394,14 @@
     puma: {
       key: 'puma',
       run() {
-        RetroAudio.enterFound();
-        renderResultCard(
-          'FILE #007',
-          'PUMA',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="assets/puma-cats.jpg" alt="Schwarze Katzen im Schatten">
-          </div>
-          <p class="result-msg">„Subject identified: The Shadow.“</p>
-          <p class="result-subtext">Status: lautlos · Augen leuchten im Dunkeln · 100 % unberechenbar.</p>
-          `
-        );
+        renderImageEntry({
+          tag: 'FILE #007',
+          title: 'PUMA',
+          imgSrc: 'assets/puma-cats.jpg',
+          imgAlt: 'Schwarze Katzen im Schatten',
+          quote: '„Subject identified: The Shadow.“',
+          subtext: 'Status: lautlos · Augen leuchten im Dunkeln · 100 % unberechenbar.',
+        });
       },
     },
 
@@ -330,18 +409,14 @@
     mond: {
       key: 'mond',
       run() {
-        RetroAudio.enterFound();
-        renderResultCard(
-          'FILE #012',
-          'MOND',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="assets/moon-gallery.jpg" alt="Vollmond und goldene Mondsichel">
-          </div>
-          <p class="result-msg">„Still wacht der silberne Gefährte über verborgene Wege und vergessene Passwörter.“</p>
-          <p class="result-subtext">Verknüpfung erkannt: Kapitel II – Das vergessene Passwort.</p>
-          `
-        );
+        renderImageEntry({
+          tag: 'FILE #012',
+          title: 'MOND',
+          imgSrc: 'assets/moon-gallery.jpg',
+          imgAlt: 'Vollmond und goldene Mondsichel',
+          quote: '„Still wacht der silberne Gefährte über verborgene Wege und vergessene Passwörter.“',
+          subtext: 'Verknüpfung erkannt: Kapitel II – Das vergessene Passwort.',
+        });
       },
     },
 
@@ -349,18 +424,14 @@
     lidl: {
       key: 'lidl',
       run() {
-        RetroAudio.enterFound();
-        renderResultCard(
-          'AKTION #99',
-          'LIDL',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="assets/lidl-haul.jpg" alt="Bunte Sammlung von Supermarkt-Sonderangeboten">
-          </div>
-          <p class="result-msg">„Willkommen im Paradies der Sonderangebote.“</p>
-          <p class="result-subtext">Backshop-Status: Brezeln noch warm · Einkaufswagen zu 140 % überfüllt.</p>
-          `
-        );
+        renderImageEntry({
+          tag: 'AKTION #99',
+          title: 'LIDL',
+          imgSrc: 'assets/lidl-haul.jpg',
+          imgAlt: 'Bunte Sammlung von Supermarkt-Sonderangeboten',
+          quote: '„Willkommen im Paradies der Sonderangebote.“',
+          subtext: 'Backshop-Status: Brezeln noch warm · Einkaufswagen zu 140 % überfüllt.',
+        });
       },
     },
 
@@ -369,18 +440,14 @@
       key: 'steinbock',
       aliases: ['capricorn'],
       run() {
-        RetroAudio.enterFound();
-        renderResultCard(
-          'ZODIAC #10',
-          'STEINBOCK',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="assets/steinbock.jpg" alt="Stolzer Steinbock auf einem Berggipfel">
-          </div>
-          <p class="result-msg">„Zielstrebigkeit erkannt. Gefahr: Sturheit.“</p>
-          <p class="result-subtext">Verknüpfung erkannt: Kapitel I – Sternbild erfolgreich entdeckt.</p>
-          `
-        );
+        renderImageEntry({
+          tag: 'ZODIAC #10',
+          title: 'STEINBOCK',
+          imgSrc: 'assets/steinbock.jpg',
+          imgAlt: 'Stolzer Steinbock auf einem Berggipfel',
+          quote: '„Zielstrebigkeit erkannt. Gefahr: Sturheit.“',
+          subtext: 'Verknüpfung erkannt: Kapitel I – Sternbild erfolgreich entdeckt.',
+        });
       },
     },
 
@@ -389,18 +456,14 @@
       key: 'russland',
       aliases: ['russia', 'россия'],
       run() {
-        RetroAudio.enterFound();
-        renderResultCard(
-          'GEO #001',
-          'RUSSLAND',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="assets/russland.jpg" alt="Verschneite russische Landschaft bei Sonnenuntergang">
-          </div>
-          <p class="result-msg">„Матушка Россия!“</p>
-          <p class="result-subtext">Birkenwälder, Winterlicht und endlose Weiten geladen.</p>
-          `
-        );
+        renderImageEntry({
+          tag: 'GEO #001',
+          title: 'RUSSLAND',
+          imgSrc: 'assets/russland.jpg',
+          imgAlt: 'Verschneite russische Landschaft bei Sonnenuntergang',
+          quote: '„Матушка Россия!“',
+          subtext: 'Birkenwälder, Winterlicht und endlose Weiten geladen.',
+        });
       },
     },
 
@@ -471,29 +534,59 @@
       },
     },
 
-    // 7. KATZE (Random Cat Images!)
+    // 7. KATZE (Random Cat Images in 90s Pop-Up!)
     katze: {
       key: 'katze',
       aliases: ['katzen', 'cat', 'cats'],
       run() {
-        RetroAudio.enterFound();
         const catFiles = ['assets/cat-1.jpg', 'assets/cat-2.jpg', 'assets/cat-3.jpg', 'assets/cat-4.jpg', 'assets/katze-grid.jpg'];
-        // Cycle/randomize without immediately repeating the exact same cat
         let nextIdx = Math.floor(Math.random() * catFiles.length);
         if (nextIdx === state.catIndex) nextIdx = (nextIdx + 1) % catFiles.length;
         state.catIndex = nextIdx;
 
+        renderImageEntry({
+          tag: 'FELIS #' + (nextIdx + 1),
+          title: 'KATZE',
+          imgSrc: catFiles[nextIdx],
+          imgAlt: 'Zufällige süße Katze',
+          quote: '„Die Menschheit ist noch nicht verloren.“',
+          subtext: 'Tipp: Gib „KATZE“ erneut ein für ein anderes Zufallsbild.',
+        });
+      },
+    },
+
+    // 7b. LOL (Funny Startling Cat Jumpscare – erschreckt, aber zum Lachen!)
+    lol: {
+      key: 'lol',
+      aliases: ['lmao', 'haha', 'rofl'],
+      run() {
         renderResultCard(
-          'FELIS #' + (nextIdx + 1),
-          'KATZE',
-          `
-          <div class="result-img-wrap">
-            <img class="result-img" src="${catFiles[nextIdx]}" alt="Zufällige süße Katze">
-          </div>
-          <p class="result-msg">„Die Menschheit ist noch nicht verloren.“</p>
-          <p class="result-subtext">Tipp: Gib „KATZE“ erneut ein für ein anderes Zufallsbild.</p>
-          `
+          'HUMOR.DAT',
+          'LOL',
+          `<p class="result-subtext">Suche harmlosen Witz in der Datenbank ...</p>`
         );
+
+        // Short innocent beat so she leans in, then BOOM -> startled lunge cat!
+        window.setTimeout(() => {
+          if (state.finaleTriggered) return;
+          closeImagePopup();
+          RetroAudio.jumpscareBurst();
+          dom.jumpscareOverlay.classList.add('is-active');
+          dom.jumpscareOverlay.setAttribute('aria-hidden', 'false');
+
+          window.setTimeout(() => {
+            dom.jumpscareOverlay.classList.remove('is-active');
+            dom.jumpscareOverlay.setAttribute('aria-hidden', 'true');
+            renderResultCard(
+              'GOTCHA',
+              'LOL',
+              `
+              <p class="result-msg term-warn">„... Hahaha. Hab ich dich erwischt? 😼“</p>
+              <p class="result-subtext">Puls-Check: noch da? Keine Sorge, war nur eine sehr motivierte Katze.</p>
+              `
+            );
+          }, 1050);
+        }, 550);
       },
     },
 
@@ -1136,6 +1229,7 @@
     if (!normalized) return;
 
     stopActiveMiniEffects();
+    closeImagePopup();
     dom.queryInput.value = '';
 
     // 1. Check Secret Finale Word (triggers ONCE only!)
@@ -1300,6 +1394,16 @@
     dom.queryForm.addEventListener('submit', (e) => {
       e.preventDefault();
       executeQuery(dom.queryInput.value);
+    });
+
+    // Retro Image Pop-Up close handlers
+    dom.btnPopupClose.addEventListener('click', closeImagePopup);
+    dom.btnPopupOk.addEventListener('click', closeImagePopup);
+    dom.imagePopupOverlay.addEventListener('click', (e) => {
+      if (e.target === dom.imagePopupOverlay) closeImagePopup();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeImagePopup();
     });
 
     // Top-left Room Restart & Full Game Restart controls

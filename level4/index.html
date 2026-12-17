@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main id="level4-root" class="level4-root" aria-label="Final Level: The Mystery Computer">
@@ -142,6 +142,33 @@
       </div>
     </div>
 
+    <!-- 90s Retro Image Pop-Up Window (opens for PUMA, MOND, LIDL, STEINBOCK, RUSSLAND, KATZE) -->
+    <div id="image-popup-overlay" class="image-popup-overlay" aria-hidden="true">
+      <div class="retro-popup-window" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+        <div class="popup-titlebar">
+          <span id="popup-title" class="popup-title">[■] ARCHIVE_VIEWER</span>
+          <button id="btn-popup-close" class="popup-close-btn" type="button" aria-label="Pop-up schließen">[X]</button>
+        </div>
+        <div class="popup-content">
+          <div class="popup-img-frame">
+            <img id="popup-img" class="popup-img" src="" alt="">
+          </div>
+          <p id="popup-quote" class="popup-quote"></p>
+          <p id="popup-sub" class="popup-sub"></p>
+          <div class="popup-actions">
+            <button id="btn-popup-ok" class="crt-submit-btn popup-ok-btn" type="button">OK [ESC]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Funny Startling Jumpscare Overlay (triggered by LOL!) -->
+    <div id="jumpscare-overlay" class="jumpscare-overlay" aria-hidden="true">
+      <div class="jumpscare-flash" aria-hidden="true"></div>
+      <img class="jumpscare-img" src="assets/lol-jumpscare.jpg" alt="Überraschend springende Katze!">
+      <span class="jumpscare-caption">BUH!! 😼</span>
+    </div>
+
     <!-- Fullscreen Pitch-Black Final Reveal ("Dreh dich um.") -->
     <section id="blackout-finale" class="blackout-finale" aria-hidden="true" aria-live="assertive">
       <div class="crt-shutdown-line" aria-hidden="true"></div>
@@ -150,6 +177,6 @@
 
   </main>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
